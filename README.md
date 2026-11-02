@@ -1,0 +1,45 @@
+# MacBar
+
+A Dock and taskbar replacement for macOS 26+. [FEATURES.md](FEATURES.md) maps each feature to the code that implements it.
+
+## Build and run
+
+Requires Xcode 26 (Swift 6.3).
+
+```bash
+make cert   # once: creates a self-signed "MacBar Local Signing" identity in your login keychain
+make run    # builds, signs, installs to ~/Applications/MacBar.app and launches it
+make test   # runs the MacBarCore unit tests
+```
+
+Without `make cert`, builds are signed ad-hoc. macOS then forgets the Accessibility and Screen Recording grants after every rebuild.
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| Accessibility | Required. Raise, minimize, close and zoom windows. |
+| Screen Recording | Required for window titles and previews. |
+| Full Disk Access | Optional. Trash item count. |
+| Calendars | Optional. Upcoming events. |
+| Automation | Asked on first use for track progress, emptying the Trash, and restart/shut down. |
+
+## Layout
+
+- `Sources/MacBarCore`: logic with no UI, unit-tested. Covers settings and presets, geometry, grouping, ordering, click routing, themes and clock math.
+- `Sources/MacBar/System`: window and app model (CGWindowList + AX), private SkyLight calls (resolved with `dlsym`), window actions, permissions, hotkeys, Apple Dock control.
+- `Sources/MacBar/Services`: badges, track progress, activity, Trash, sound, battery, devices.
+- `Sources/MacBar/UI`: the bar panel and its views, menus, previews, calendar.
+- `Sources/MacBar/Settings`: the settings store (one `defaults` key per setting) and the SwiftUI Settings window.
+
+## Customizing
+
+- Icons: `~/Library/Application Support/MacBar/Icons/<bundle id>.png`, `Folder.png`, `FolderDesktop.png`, `TrashEmpty.png`, `TrashFull.png` and so on.
+- Timepieces: `~/Library/Application Support/MacBar/Timepieces/<name>/Timepiece.plist` with keys `Name`, `Face`, `HourHand`, `MinuteHand`, `SecondHand`, `Size`, plus the PNGs it names.
+- Any setting: `defaults write com.marafa.macbar pinBottomOffset -int 8`. Changes apply immediately.
+
+## Uninstall
+
+1. Turn off "Hide Apple's Dock" in Settings, which restores the Dock.
+2. Quit MacBar.
+3. Delete the app.
