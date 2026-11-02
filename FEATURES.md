@@ -107,7 +107,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 
 | Feature | Status | Where / notes |
 |---|---|---|
-| Main, primary, a specific screen, or all screens | Done | |
+| Main, primary, a specific screen, or all screens | Done | Default: all screens |
 | Per-screen bars that show only that screen's windows | Done | |
 | Mirror mode | Done | |
 

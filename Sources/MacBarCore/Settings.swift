@@ -63,7 +63,7 @@ public struct BarSettings: Codable, Equatable, Sendable {
     public var pinBottomOffset = 0
     public var pinLeftOffset = 0
     public var centerAlignment = false
-    public var displayTarget = "main"
+    public var displayTarget = "all"
     public var mirrorMode = false
     public var autoHide = true
     public var autoHideDelay = 0.4

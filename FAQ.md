@@ -67,3 +67,7 @@ To put all of an app's windows on one tile too, do either of these:
 - Settings > Apps > tick **Group** next to the app
 
 To group every app, set Settings > Apps > **Window grouping** to **Always**. The default, **Automatic**, groups only when the bar runs out of room.
+
+## I have several monitors but the bar only shows on one
+
+Settings > General > Displays > **Show on** picks where the bar appears. Set it to **All screens** (the default) to get a bar on every monitor. Each bar lists only the windows on its own screen; turn on **Mirror mode** to show every app on every bar.

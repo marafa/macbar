@@ -7,6 +7,10 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(BarSettings().autoHide)
     }
 
+    func testBarIsOnAllScreensByDefault() {
+        XCTAssertEqual(BarSettings().displayTarget, "all")
+    }
+
     func testDefaultsAreTaskbarPreset() {
         XCTAssertTrue(BarSettings().matches(.taskbar))
         XCTAssertFalse(BarSettings().matches(.dock))
