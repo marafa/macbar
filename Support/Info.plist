@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>MacBar</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.marafa.macbar</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>MacBar</string>
+	<key>CFBundleDisplayName</key>
+	<string>MacBar</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>MacBar reads track progress from Music, Spotify and VLC, empties the Trash through Finder, and runs Restart, Shut Down and Log Out.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>MacBar shows upcoming events in the clock's calendar.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>MacBar lists connected Bluetooth devices in the Devices menu.</string>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Add to MacBar Favorites</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>addToFavorites</string>
+			<key>NSPortName</key>
+			<string>MacBar</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.item</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
