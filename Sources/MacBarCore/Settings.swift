@@ -52,7 +52,7 @@ public struct BarSettings: Codable, Equatable, Sendable {
     // Position and size
     public var edge: BarEdge = .bottom
     public var size: BarSize = .automatic
-    /// 0...1 between Small and Large, used when `size == .custom`.
+    /// 0...1 between Small and Huge, used when `size == .custom` (set by dragging the bar's edge).
     public var customSize: Double = 0.5
     public var rows: Int = 1
     /// Start = left (horizontal) or top (vertical); end = right or bottom.

@@ -25,10 +25,16 @@ public struct TileMetrics: Equatable, Sendable {
         case .custom:
             let t = CGFloat(min(max(custom, 0), 1))
             func lerp(_ a: CGFloat, _ b: CGFloat) -> CGFloat { (a + (b - a) * t).rounded() }
-            return TileMetrics(rowThickness: lerp(small.rowThickness, large.rowThickness),
-                               iconSize: lerp(small.iconSize, large.iconSize),
-                               fontSize: lerp(small.fontSize, large.fontSize))
+            return TileMetrics(rowThickness: lerp(small.rowThickness, huge.rowThickness),
+                               iconSize: lerp(small.iconSize, huge.iconSize),
+                               fontSize: lerp(small.fontSize, huge.fontSize))
         }
+    }
+
+    /// Inverse of the custom size: the 0...1 value that gives this row thickness.
+    public static func customValue(forRowThickness thickness: CGFloat) -> Double {
+        let t = (thickness - small.rowThickness) / (huge.rowThickness - small.rowThickness)
+        return Double(min(max(t, 0), 1))
     }
 
     /// Main-axis length of a tile.

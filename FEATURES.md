@@ -14,8 +14,9 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 |---|---|---|
 | Bottom, top, left, right edge | Done | `BarGeometry.frame`, Settings > General |
 | Sizes: Automatic, Small, Medium, Large, Huge | Done | `TileMetrics.forSize`. Automatic picks Large when the primary screen is at least 1600 px wide |
-| Continuous sizing between Small and Large | Done | Size "Custom" plus a slider |
-| Up to 5 rows, set by dragging the bar's inner edge | Done | `BarView` resize strip, `Grouping.rows(forDraggedThickness:)` |
+| Continuous sizing | Done | Size "Custom" plus a slider, from Small to Huge |
+| Resize with the mouse (MacBar addition) | Done | Drag the bar's inner edge. Sets Size to Custom |
+| Up to 5 rows, set by dragging the bar's inner edge | Approx | Option-drag the inner edge (a plain drag now resizes). Also in Settings and the right-click menu |
 | Center alignment | Done | "Center app tiles" |
 | Pin start/end edges, or float when neither is pinned | Done | `pinStart` / `pinEnd` |
 | Pinned-edge offsets of 0–100 pt (`pinTopOffset` etc.) | Done | Terminal keys, also in Settings |

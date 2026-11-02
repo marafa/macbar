@@ -595,6 +595,10 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
 
     func bar(_ bar: BarController, setRows rows: Int) { settingsStore.update { $0.rows = rows } }
 
+    func bar(_ bar: BarController, setCustomSize value: Double) {
+        settingsStore.update { $0.size = .custom; $0.customSize = value }
+    }
+
     func barShouldStayRevealed(_ bar: BarController) -> Bool {
         previews.isVisible || calendar.isVisible || settingsWindow?.isVisible == true || welcomeWindow?.isVisible == true
     }

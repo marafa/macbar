@@ -47,6 +47,7 @@ protocol BarActionHandler: AnyObject {
     func bar(_ bar: BarController, dropFiles urls: [URL], onStatus kind: StatusKind) -> Bool
     func bar(_ bar: BarController, backgroundClick button: PointerButton, event: NSEvent)
     func bar(_ bar: BarController, setRows rows: Int)
+    func bar(_ bar: BarController, setCustomSize value: Double)
     func barShouldStayRevealed(_ bar: BarController) -> Bool
 }
 
@@ -85,7 +86,8 @@ final class BarController {
     private(set) var revealed = true
     private var autoHideTimer: Timer?
     private var hideDeadline: Date?
-    private var isDraggingRows = false
+    private var isDraggingEdge = false
+    private var metrics = TileMetrics.medium
 
     init(screen: NSScreen, isHome: Bool) {
         self.screen = screen
@@ -116,6 +118,7 @@ final class BarController {
         self.content = content
         let vertical = settings.edge.isVertical
         let m = TileMetrics.forSize(settings.size, custom: settings.customSize, primaryScreenWidth: primaryWidth)
+        metrics = m
         let rows = min(max(settings.rows, 1), 5)
         let line = m.lineThickness(showTitles: settings.showAppTitles, vertical: vertical)
         let pad = BarView.padding
@@ -151,7 +154,7 @@ final class BarController {
         targetFrame = frame
         if revealed {
             if frameChanged {
-                if panel.isVisible && !isDraggingRows {
+                if panel.isVisible && !isDraggingEdge {
                     NSAnimationContext.runAnimationGroup { ctx in
                         ctx.duration = 0.12
                         panel.animator().setFrame(frame, display: true)
@@ -212,9 +215,9 @@ final class BarController {
         return result
     }
 
-    // MARK: Row resizing
+    // MARK: Edge dragging: plain drag resizes, Option-drag changes rows
 
-    func beginRowDrag() { isDraggingRows = true }
+    func beginRowDrag() { isDraggingEdge = true }
 
     func continueRowDrag() {
         let mouse = NSEvent.mouseLocation
@@ -226,12 +229,21 @@ final class BarController {
         case .left: thickness = mouse.x - f.minX
         case .right: thickness = f.maxX - mouse.x
         }
-        let rows = Grouping.rows(forDraggedThickness: thickness, lineThickness: view.lineThickness,
-                                 padding: BarView.padding * 2)
-        if rows != settings.rows { handler?.bar(self, setRows: rows) }
+        if NSEvent.modifierFlags.contains(.option) {
+            let rows = Grouping.rows(forDraggedThickness: thickness, lineThickness: view.lineThickness,
+                                     padding: BarView.padding * 2)
+            if rows != settings.rows { handler?.bar(self, setRows: rows) }
+            return
+        }
+        // Vertical bars with titles are wider than one row's thickness; keep that ratio.
+        let ratio = metrics.rowThickness > 0 ? view.lineThickness / metrics.rowThickness : 1
+        let rowThickness = (thickness - BarView.padding * 2) / CGFloat(max(settings.rows, 1)) / max(ratio, 1)
+        let value = TileMetrics.customValue(forRowThickness: rowThickness)
+        let current = TileMetrics.customValue(forRowThickness: metrics.rowThickness)
+        if settings.size != .custom || abs(value - current) >= 0.02 { handler?.bar(self, setCustomSize: value) }
     }
 
-    func endRowDrag() { isDraggingRows = false }
+    func endRowDrag() { isDraggingEdge = false }
 
     // MARK: Auto-hide
 

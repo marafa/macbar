@@ -63,7 +63,14 @@ final class LayoutTests: XCTestCase {
         XCTAssertEqual(TileMetrics.forSize(.automatic, custom: 0, primaryScreenWidth: 1600), .large)
         XCTAssertEqual(TileMetrics.forSize(.automatic, custom: 0, primaryScreenWidth: 1440), .small)
         XCTAssertEqual(TileMetrics.forSize(.custom, custom: 0, primaryScreenWidth: 0), .small)
-        XCTAssertEqual(TileMetrics.forSize(.custom, custom: 1, primaryScreenWidth: 0), .large)
+        XCTAssertEqual(TileMetrics.forSize(.custom, custom: 1, primaryScreenWidth: 0), .huge)
+    }
+
+    func testCustomValueRoundTrips() {
+        XCTAssertEqual(TileMetrics.customValue(forRowThickness: 10), 0)
+        XCTAssertEqual(TileMetrics.customValue(forRowThickness: 200), 1)
+        let v = TileMetrics.customValue(forRowThickness: 47)
+        XCTAssertEqual(TileMetrics.forSize(.custom, custom: v, primaryScreenWidth: 0).rowThickness, 47)
     }
 
     func testPinnedBottomSpansScreen() {

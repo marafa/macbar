@@ -129,10 +129,10 @@ struct GeneralPane: View {
                     ForEach(BarSize.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
                 }
                 if store.settings.size == .custom {
-                    Slider(value: $store.settings.customSize, in: 0...1) { Text("Small – Large") }
+                    Slider(value: $store.settings.customSize, in: 0...1) { Text("Small – Huge") }
                 }
                 Stepper("Rows: \(store.settings.rows)", value: $store.settings.rows, in: 1...5)
-                Text("You can also drag the bar's inner edge to change rows.").font(.caption).foregroundStyle(.secondary)
+                Text("Drag the bar's inner edge to resize it. Hold Option while dragging to change rows.").font(.caption).foregroundStyle(.secondary)
             }
             Section("Displays") {
                 Picker("Show on", selection: $store.settings.displayTarget) {
