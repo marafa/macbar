@@ -199,7 +199,7 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
         let palette = Theme.current(settings: s, nowPlaying: player.artworkColor)
         let primaryWidth = NSScreen.screens.first?.frame.width ?? 1440
         let visible = appsModel.apps.filter { !s.excludedApps.contains($0.bundleID) }
-        let ordered = Ordering.sort(visible, by: s.appOrder, manual: s.manualOrder)
+        let ordered = Ordering.sort(Self.mergeInstances(visible), by: s.appOrder, manual: s.manualOrder)
         let status = statusSnapshot()
         let now = Date()
         let flashing = Set(flashUntil.filter { $0.value > now }.keys)
@@ -232,6 +232,26 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
             content.status = status
             bar.render(content, settings: s, palette: palette, primaryWidth: primaryWidth)
         }
+    }
+
+    /// Several processes of one app (same bundle ID) become one entry with all their windows.
+    /// The active instance, else the oldest, represents the group.
+    static func mergeInstances(_ apps: [AppInfo]) -> [AppInfo] {
+        var result: [AppInfo] = []
+        var index: [String: Int] = [:]
+        for app in apps {
+            guard !app.bundleID.isEmpty, let i = index[app.id] else {
+                index[app.id] = result.count
+                result.append(app)
+                continue
+            }
+            let existing = result[i]
+            var base = app.isActive || (!existing.isActive && app.launchDate < existing.launchDate) ? app : existing
+            base.windows = existing.windows + app.windows
+            base.isActive = existing.isActive || app.isActive
+            result[i] = base
+        }
+        return result
     }
 
     private lazy var timeFormatter: DateFormatter = DateFormatter()
@@ -583,7 +603,7 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
 
     func openSettingsWindow(pane: String?) {
         if settingsWindow == nil {
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 520),
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 740, height: 560),
                                   styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
             window.title = "MacBar Settings"
             window.isReleasedWhenClosed = false

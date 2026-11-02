@@ -36,6 +36,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 | Window count on grouped tiles (`showWindowCount`) | Done | |
 | `useAppIconForWindows` (otherwise the document icon) | Done | Uses `AXDocument` |
 | Order: Launch, Alphabetical, Manual | Done | `Ordering`. Manual order is set by dragging tiles in the bar or rows in Settings > Apps |
+| Per-app "Group Windows into One Tile" (MacBar addition) | Done | Context menu or Settings > Apps > Group. Several processes of the same app always merge into one entry |
 | Exclude apps; exclude apps without windows | Done | Context menu > Exclude, Settings > Apps |
 | Window lists grouped by Space | Done | `MenuBuilder.addWindowItems`, uses Space headers |
 | Windows on other Spaces | Done (untested) | CGWindowList plus remote AX tokens, raised with `_SLPSSetFrontProcessWithOptions`. Not yet run with Accessibility granted |

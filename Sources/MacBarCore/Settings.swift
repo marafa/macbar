@@ -77,6 +77,8 @@ public struct BarSettings: Codable, Equatable, Sendable {
     public var appOrder: AppOrder = .launch
     public var manualOrder: [String] = []
     public var excludedApps: [String] = []
+    /// Bundle IDs whose windows (and instances) always share one tile.
+    public var alwaysGroupApps: [String] = []
     public var excludeAppsWithoutWindows = false
     public var renamedApps: [String: String] = [:]
     public var singleWindowUsesTitle = false

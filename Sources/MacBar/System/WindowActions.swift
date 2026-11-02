@@ -48,7 +48,11 @@ enum WindowActions {
         }
     }
 
-    static func quit(_ app: AppInfo) { app.runningApplication?.terminate() }
+    /// Quits every instance, since instances of one app share a tile.
+    static func quit(_ app: AppInfo) {
+        guard !app.bundleID.isEmpty else { app.runningApplication?.terminate(); return }
+        NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).forEach { $0.terminate() }
+    }
 
     static func forceQuit(_ app: AppInfo) { app.runningApplication?.forceTerminate() }
 
@@ -75,15 +79,16 @@ enum WindowActions {
     // MARK: Windows
 
     static func raise(_ window: WindowInfo, of app: AppInfo) {
-        if let running = app.runningApplication, running.isHidden { running.unhide() }
+        let pid = window.pid
+        if let running = NSRunningApplication(processIdentifier: pid), running.isHidden { running.unhide() }
         let element = model?.axElement(for: window.id)
         if let element, element.isMinimized { element.set(kAXMinimizedAttribute, kCFBooleanFalse) }
         // Switches Space when the window lives elsewhere.
-        let madeFront = Private.makeFront(pid: app.pid, window: window.id)
+        let madeFront = Private.makeFront(pid: pid, window: window.id)
         if let element {
             element.perform(kAXRaiseAction)
             element.set(kAXMainAttribute, kCFBooleanTrue)
-            AXUIElement.app(app.pid).set(kAXFrontmostAttribute, kCFBooleanTrue)
+            AXUIElement.app(pid).set(kAXFrontmostAttribute, kCFBooleanTrue)
         } else if !madeFront {
             activate(app)
         }

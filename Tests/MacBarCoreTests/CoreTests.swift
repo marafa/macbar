@@ -133,6 +133,13 @@ final class GroupingTests: XCTestCase {
         XCTAssertEqual(Grouping.groupedIDs(items, mode: .automatic, capacity: 1), ["b", "d"])
     }
 
+    func testForcedGroupingAlwaysAppliesAndFreesRoom() {
+        XCTAssertEqual(Grouping.groupedIDs(items, mode: .never, capacity: 100, forced: ["d"]), ["d"])
+        // b counts as one tile: 1 + 1 + 1 + 3 = 6 fits.
+        XCTAssertEqual(Grouping.groupedIDs(items, mode: .automatic, capacity: 6, forced: ["b"]), ["b"])
+        XCTAssertEqual(Grouping.groupedIDs(items, mode: .automatic, capacity: 9, forced: ["zz"]), [])
+    }
+
     func testTileLengthShrinks() {
         XCTAssertEqual(Grouping.tileLength(count: 2, rows: 1, available: 1000, preferred: 200, minimum: 80), 200)
         XCTAssertEqual(Grouping.tileLength(count: 10, rows: 1, available: 1000, preferred: 200, minimum: 80), 100)

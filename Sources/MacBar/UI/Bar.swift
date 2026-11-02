@@ -135,7 +135,8 @@ final class BarController {
         let minimum = m.minimumTileLength(showTitles: settings.showAppTitles, vertical: vertical)
         let capacity = Grouping.capacity(rows: rows, available: available, minimumTileLength: minimum)
         let candidates = content.entries.map { GroupCandidate(id: $0.app.id, windowCount: $0.windows.count) }
-        let grouped = Grouping.groupedIDs(candidates, mode: settings.grouping, capacity: capacity)
+        let grouped = Grouping.groupedIDs(candidates, mode: settings.grouping, capacity: capacity,
+                                          forced: Set(settings.alwaysGroupApps))
         let tiles = BarController.tiles(content: content, grouped: grouped, settings: settings)
         self.tiles = tiles
         let tileLength = Grouping.tileLength(count: tiles.count, rows: rows, available: available,

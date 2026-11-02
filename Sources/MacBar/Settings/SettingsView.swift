@@ -6,27 +6,89 @@ import SwiftUI
 enum SettingsHosting {
     static func make(store: SettingsStore, coordinator: Coordinator) -> NSViewController {
         NSHostingController(rootView: SettingsView(store: store, apps: coordinator.appsModel)
-            .frame(minWidth: 640, minHeight: 520))
+            .frame(minWidth: 740, minHeight: 560))
     }
 }
 
 struct SettingsView: View {
     @ObservedObject var store: SettingsStore
     @ObservedObject var apps: AppsModel
+    @State private var pane: Pane = .general
+
+    enum Pane: String, CaseIterable, Identifiable {
+        case general, appearance, apps, favorites, clock, status, shortcuts, permissions, advanced
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .general: return "General"
+            case .appearance: return "Appearance"
+            case .apps: return "Apps"
+            case .favorites: return "Favorites"
+            case .clock: return "Clock"
+            case .status: return "Status Items"
+            case .shortcuts: return "Shortcuts"
+            case .permissions: return "Permissions"
+            case .advanced: return "Advanced"
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .general: return "gearshape"
+            case .appearance: return "paintbrush"
+            case .apps: return "square.grid.2x2"
+            case .favorites: return "star"
+            case .clock: return "clock"
+            case .status: return "menubar.rectangle"
+            case .shortcuts: return "keyboard"
+            case .permissions: return "lock.shield"
+            case .advanced: return "wrench.and.screwdriver"
+            }
+        }
+    }
 
     var body: some View {
-        TabView {
-            GeneralPane(store: store).tabItem { Label("General", systemImage: "gearshape") }
-            AppearancePane(store: store).tabItem { Label("Appearance", systemImage: "paintbrush") }
-            AppsPane(store: store, apps: apps).tabItem { Label("Apps", systemImage: "square.grid.2x2") }
-            FavoritesPane(store: store).tabItem { Label("Favorites", systemImage: "star") }
-            ClockPane(store: store).tabItem { Label("Clock", systemImage: "clock") }
-            StatusPane(store: store).tabItem { Label("Status Items", systemImage: "menubar.rectangle") }
-            ShortcutsPane(store: store).tabItem { Label("Shortcuts", systemImage: "keyboard") }
-            PermissionsPane().tabItem { Label("Permissions", systemImage: "lock.shield") }
-            AdvancedPane(store: store).tabItem { Label("Advanced", systemImage: "wrench.and.screwdriver") }
+        VStack(spacing: 0) {
+            // Every pane stays visible across the top; a TabView collapses extras into an overflow menu.
+            HStack(spacing: 2) {
+                ForEach(Pane.allCases) { p in
+                    Button { pane = p } label: {
+                        VStack(spacing: 3) {
+                            Image(systemName: p.icon).font(.system(size: 17))
+                            Text(p.title).font(.caption).lineLimit(1)
+                        }
+                        .frame(width: 78, height: 48)
+                        .foregroundStyle(pane == p ? Color.accentColor : Color.primary)
+                        .background(RoundedRectangle(cornerRadius: 7)
+                            .fill(pane == p ? Color.accentColor.opacity(0.16) : Color.clear))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            Divider()
+            content
+                .padding(16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .padding(16)
+    }
+
+    @ViewBuilder private var content: some View {
+        switch pane {
+        case .general: GeneralPane(store: store)
+        case .appearance: AppearancePane(store: store)
+        case .apps: AppsPane(store: store, apps: apps)
+        case .favorites: FavoritesPane(store: store)
+        case .clock: ClockPane(store: store)
+        case .status: StatusPane(store: store)
+        case .shortcuts: ShortcutsPane(store: store)
+        case .permissions: PermissionsPane()
+        case .advanced: AdvancedPane(store: store)
+        }
     }
 }
 
@@ -188,7 +250,7 @@ struct AppsPane: View {
             byID[app.bundleID] = Row(id: app.bundleID, name: app.name, url: app.bundleURL, launch: app.launchDate)
         }
         let s = store.settings
-        for id in s.manualOrder + s.excludedApps + Array(s.renamedApps.keys) where byID[id] == nil {
+        for id in s.manualOrder + s.excludedApps + s.alwaysGroupApps + Array(s.renamedApps.keys) where byID[id] == nil {
             let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
             let name = url.map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") } ?? id
             byID[id] = Row(id: id, name: name, url: url, launch: .distantFuture)
@@ -199,6 +261,14 @@ struct AppsPane: View {
     private func renameBinding(_ id: String) -> Binding<String> {
         Binding(get: { store.settings.renamedApps[id] ?? "" },
                 set: { v in store.update { $0.renamedApps[id] = v.isEmpty ? nil : v } })
+    }
+
+    private func groupBinding(_ id: String) -> Binding<Bool> {
+        Binding(get: { store.settings.alwaysGroupApps.contains(id) },
+                set: { on in store.update { s in
+                    s.alwaysGroupApps.removeAll { $0 == id }
+                    if on { s.alwaysGroupApps.append(id) }
+                } })
     }
 
     private func shownBinding(_ id: String) -> Binding<Bool> {
@@ -247,6 +317,8 @@ struct AppsPane: View {
                         }
                         Text(row.name).frame(width: 160, alignment: .leading)
                         TextField("Rename", text: renameBinding(row.id)).textFieldStyle(.roundedBorder)
+                        Toggle("Group", isOn: groupBinding(row.id)).toggleStyle(.checkbox)
+                            .help("Always show this app's windows and instances as one tile")
                         Toggle("Show", isOn: shownBinding(row.id)).toggleStyle(.checkbox)
                     }
                 }

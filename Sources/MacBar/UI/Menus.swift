@@ -368,6 +368,14 @@ enum MenuBuilder {
             }
         }
         menu.add(ActionItem("Show in Finder") { WindowActions.showInFinder(app, window: window) })
+        if !app.bundleID.isEmpty {
+            let grouped = host.settingsStore.settings.alwaysGroupApps.contains(app.bundleID)
+            menu.add(ActionItem("Group Windows into One Tile", state: grouped ? .on : .off) {
+                host.settingsStore.update { s in
+                    if grouped { s.alwaysGroupApps.removeAll { $0 == app.bundleID } } else { s.alwaysGroupApps.append(app.bundleID) }
+                }
+            })
+        }
         menu.add(ActionItem("Rename…") { host.renameApp(app) })
         menu.add(ActionItem("Exclude from MacBar") { host.excludeApp(app) })
         menu.separator()

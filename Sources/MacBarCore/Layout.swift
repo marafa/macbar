@@ -112,8 +112,14 @@ public enum Grouping {
     /// Number of tiles an app occupies when not grouped.
     public static func tileCount(windowCount: Int) -> Int { max(windowCount, 1) }
 
-    /// IDs of apps whose windows collapse into a single tile.
-    public static func groupedIDs(_ items: [GroupCandidate], mode: WindowGrouping, capacity: Int) -> Set<String> {
+    /// IDs of apps whose windows collapse into a single tile. `forced` apps are always grouped
+    /// and count as one tile when deciding what else to group.
+    public static func groupedIDs(_ items: [GroupCandidate], mode: WindowGrouping, capacity: Int,
+                                  forced: Set<String> = []) -> Set<String> {
+        guard forced.isEmpty else {
+            let adjusted = items.map { forced.contains($0.id) ? GroupCandidate(id: $0.id, windowCount: min($0.windowCount, 1)) : $0 }
+            return groupedIDs(adjusted, mode: mode, capacity: capacity).union(forced.intersection(Set(items.map(\.id))))
+        }
         switch mode {
         case .never: return []
         case .always: return Set(items.map(\.id))
