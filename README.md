@@ -1,6 +1,6 @@
 # MacBar
 
-A Dock and taskbar replacement for macOS 26+. [FEATURES.md](FEATURES.md) maps each feature to the code that implements it.
+A Dock and taskbar replacement for macOS 26+. [FEATURES.md](FEATURES.md) maps each feature to the code that implements it, and [FAQ.md](FAQ.md) answers common usage questions.
 
 ## Build and run
 
