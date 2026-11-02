@@ -15,8 +15,8 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 | Bottom, top, left, right edge | Done | `BarGeometry.frame`, Settings > General |
 | Sizes: Automatic, Small, Medium, Large, Huge | Done | `TileMetrics.forSize`. Automatic picks Large when the primary screen is at least 1600 px wide |
 | Continuous sizing | Done | Size "Custom" plus a slider, from Small to Huge |
-| Resize with the mouse (MacBar addition) | Done | Drag the bar's inner edge. Sets Size to Custom |
-| Up to 5 rows, set by dragging the bar's inner edge | Approx | Option-drag the inner edge (a plain drag now resizes). Also in Settings and the right-click menu |
+| Resize with the mouse | Done | Drag the bar's inner edge. Sets Size to Custom |
+| Up to 5 rows | Done | Option-drag the bar's inner edge, or set in Settings or the right-click menu |
 | Center alignment | Done | "Center app tiles" |
 | Pin start/end edges, or float when neither is pinned | Done | `pinStart` / `pinEnd` |
 | Pinned-edge offsets of 0–100 pt (`pinTopOffset` etc.) | Done | Terminal keys, also in Settings |
@@ -37,7 +37,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 | Window count on grouped tiles (`showWindowCount`) | Done | |
 | `useAppIconForWindows` (otherwise the document icon) | Done | Uses `AXDocument` |
 | Order: Launch, Alphabetical, Manual | Done | `Ordering`. Manual order is set by dragging tiles in the bar or rows in Settings > Apps |
-| Per-app "Group Windows into One Tile" (MacBar addition) | Done | Context menu or Settings > Apps > Group. Several processes of the same app always merge into one entry |
+| Per-app "Group Windows into One Tile" | Done | Context menu or Settings > Apps > Group. Several processes of the same app always merge into one entry |
 | Exclude apps; exclude apps without windows | Done | Context menu > Exclude, Settings > Apps |
 | Window lists grouped by Space | Done | `MenuBuilder.addWindowItems`, uses Space headers |
 | Windows on other Spaces | Done (untested) | CGWindowList plus remote AX tokens, raised with `_SLPSSetFrontProcessWithOptions`. Not yet run with Accessibility granted |
@@ -136,7 +136,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 
 | Feature | Status | Where / notes |
 |---|---|---|
-| Keep windows clear of the bar (MacBar addition) | Done | Moves or shrinks overlapping windows via AX, since macOS doesn't let third-party apps reserve screen space. On by default; off while auto-hide is on |
+| Keep windows clear of the bar | Done | Moves or shrinks overlapping windows via AX, since macOS doesn't let third-party apps reserve screen space. On by default; off while auto-hide is on |
 | Auto-hide with a delay | Done | On by default. Revealed by moving the mouse to the screen edge |
 | Dock and Taskbar presets | Done | `BarSettings.apply(_:)` (unit-tested) |
 | Hide Apple's Dock | Done | Settings toggle using the `autohide-delay 1000` trick; turning it off restores the Dock |
