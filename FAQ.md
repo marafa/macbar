@@ -1,0 +1,69 @@
+# MacBar FAQ
+
+## How do I turn off window previews?
+
+Settings > Apps > turn off **Show window previews on hover**. The same section has a slider for how long to hover before a preview appears.
+
+## Does MacBar auto-hide?
+
+Yes, by default. The bar slides away and comes back when you push the mouse against the edge it sits on. To change it, use any of these:
+
+- Settings > General > Behavior > **Automatically hide and show the bar**, with a hide-delay slider
+- Right-click the bar > **Auto-hide**
+- Middle-click the bar
+
+## Can I resize the bar with the mouse?
+
+Yes. Drag the bar's inner edge, the one facing the middle of the screen (the top edge of a bottom bar). The cursor changes to a resize arrow when you're on it.
+
+- **Drag** makes the bar and its icons bigger or smaller, from Small to Huge, and sets Size to Custom.
+- **Option-drag** changes the number of rows (1–5).
+
+You can also set the size and rows in Settings > General > Size or from the bar's right-click menu.
+
+## Why does MacBar ask for permissions every time it starts, even though I granted them?
+
+macOS ties Accessibility and Screen Recording grants to the app's code signature. An ad-hoc signed build gets a new signature every time it's rebuilt, so macOS treats each build as a new app. The old grants stay switched on in System Settings but no longer apply.
+
+Fix it once:
+
+```bash
+make cert
+tccutil reset Accessibility com.marafa.macbar
+tccutil reset ScreenCapture com.marafa.macbar
+make run
+```
+
+Then grant Accessibility and Screen Recording again. From then on, builds are signed with the same local certificate and the grants survive rebuilds. Check with `codesign -dr - ~/Applications/MacBar.app`: it should show `certificate leaf`, not `cdhash`.
+
+## Permissions show an orange circle with "!" even though they're granted
+
+That's the same signature problem as the previous question. The toggle you see in System Settings belongs to an older build. Follow the steps above.
+
+After granting Screen Recording, macOS may ask you to quit and reopen MacBar before the grant takes effect.
+
+## The bar covers part of other apps' windows
+
+macOS only lets Apple's own Dock reserve screen space, so maximized windows can slide under any other bar. You have two options:
+
+- **Auto-hide** (the default). The bar is only there when you call it.
+- **Keep windows from going under the bar**, in Settings > General > Behavior. MacBar moves overlapping windows beside the bar, or shrinks them if moving isn't enough. It skips full-screen windows and waits until you finish dragging a window. It only applies while auto-hide is off.
+
+## I have dozens of Chrome tabs and MacBar shows nothing for Chrome
+
+MacBar lists windows, not tabs. 50 tabs in 24 windows show up as 24 entries.
+
+If Chrome shows no windows at all, Accessibility isn't really granted. See the permissions questions above.
+
+When there isn't room for every window, apps with the most windows are grouped first. Their windows collapse into one tile, and clicking it lists every window. Without Screen Recording, each entry is labelled with the app name instead of the page title.
+
+## How do I group several windows or instances of one app (e.g. iTerm) into one tile?
+
+Several processes of the same app always share one tile.
+
+To put all of an app's windows on one tile too, do either of these:
+
+- Right-click its tile > **Group Windows into One Tile**
+- Settings > Apps > tick **Group** next to the app
+
+To group every app, set Settings > Apps > **Window grouping** to **Always**. The default, **Automatic**, groups only when the bar runs out of room.
