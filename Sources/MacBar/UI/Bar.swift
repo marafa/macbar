@@ -78,6 +78,9 @@ final class BarController {
     let panel = BarPanel()
     let view: BarView
     private(set) var settings = BarSettings()
+    private(set) var content = BarContent()
+    private(set) var tiles: [TileModel] = []
+    private var lastRender: (BarContent, BarSettings, Palette, CGFloat, NSRect)?
     private(set) var targetFrame: NSRect = .zero
     private(set) var revealed = true
     private var autoHideTimer: Timer?
@@ -92,13 +95,25 @@ final class BarController {
         panel.contentView = view
     }
 
+    func invalidate() { lastRender = nil }
+
+    func tileView(id: String) -> NSView? { view.tileView(id: id) }
+
+    func statusView(_ kind: StatusKind) -> NSView? { view.statusView(kind) }
+
     func close() {
         autoHideTimer?.invalidate()
         panel.orderOut(nil)
     }
 
     func render(_ content: BarContent, settings: BarSettings, palette: Palette, primaryWidth: CGFloat) {
+        if let last = lastRender, last.0 == content, last.1 == settings, last.2 == palette, last.3 == primaryWidth,
+           last.4 == screen.frame {
+            return
+        }
+        lastRender = (content, settings, palette, primaryWidth, screen.frame)
         self.settings = settings
+        self.content = content
         let vertical = settings.edge.isVertical
         let m = TileMetrics.forSize(settings.size, custom: settings.customSize, primaryScreenWidth: primaryWidth)
         let rows = min(max(settings.rows, 1), 5)
@@ -122,6 +137,7 @@ final class BarController {
         let candidates = content.entries.map { GroupCandidate(id: $0.app.id, windowCount: $0.windows.count) }
         let grouped = Grouping.groupedIDs(candidates, mode: settings.grouping, capacity: capacity)
         let tiles = BarController.tiles(content: content, grouped: grouped, settings: settings)
+        self.tiles = tiles
         let tileLength = Grouping.tileLength(count: tiles.count, rows: rows, available: available,
                                              preferred: preferred, minimum: minimum)
         let perLine = Grouping.tilesPerLine(count: tiles.count, rows: rows)
@@ -328,6 +344,10 @@ final class BarView: NSView {
     private var resizing = false
 
     private var vertical: Bool { settings.edge.isVertical }
+
+    func tileView(id: String) -> TileView? { tileViews[id] }
+
+    func statusView(_ kind: StatusKind) -> StatusItemView? { statusViews[kind] }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
