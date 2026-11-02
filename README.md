@@ -36,7 +36,7 @@ Without `make cert`, builds are signed ad-hoc. macOS then forgets the Accessibil
 
 - Icons: `~/Library/Application Support/MacBar/Icons/<bundle id>.png`, `Folder.png`, `FolderDesktop.png`, `TrashEmpty.png`, `TrashFull.png` and so on.
 - Timepieces: `~/Library/Application Support/MacBar/Timepieces/<name>/Timepiece.plist` with keys `Name`, `Face`, `HourHand`, `MinuteHand`, `SecondHand`, `Size`, plus the PNGs it names.
-- Any setting: `defaults write com.marafa.macbar pinBottomOffset -int 8`. Changes apply immediately.
+- Any setting: `defaults write com.marafa.macbar pinBottomOffset -int 8`, then relaunch MacBar.
 
 ## Uninstall
 

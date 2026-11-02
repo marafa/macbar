@@ -21,7 +21,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 | Pinned-edge offsets of 0–100 pt (`pinTopOffset` etc.) | Done | Terminal keys, also in Settings |
 | Bar stays visible while MacBar windows are open | Done | `barShouldStayRevealed` |
 | Show only apps on the current Space | Done | Uses private SkyLight calls through `dlsym` |
-| Bar changes animate | Done | Every change animates, including changes made in Settings |
+| Bar changes animate | Done | Every change animates except live edge dragging |
 | Superellipse (continuous) corners | Done | `cornerCurve = .continuous` when floating or offset |
 
 ## Apps and windows
@@ -38,7 +38,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 | Order: Launch, Alphabetical, Manual | Done | `Ordering`. Manual order is set by dragging tiles in the bar or rows in Settings > Apps |
 | Exclude apps; exclude apps without windows | Done | Context menu > Exclude, Settings > Apps |
 | Window lists grouped by Space | Done | `MenuBuilder.addWindowItems`, uses Space headers |
-| Windows on other Spaces | Done | CGWindowList plus remote AX tokens, raised with `_SLPSSetFrontProcessWithOptions` |
+| Windows on other Spaces | Done (untested) | CGWindowList plus remote AX tokens, raised with `_SLPSSetFrontProcessWithOptions`. Not yet run with Accessibility granted |
 
 ## Previews
 
@@ -99,7 +99,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 | Devices: external drives with one-click eject, Bluetooth devices, wired accessories with charge | Done | AirPods charge comes from `system_profiler`, cached for a minute |
 | Battery: charge, charging state, health, cycle count | Done | IOPowerSources plus AppleSmartBattery |
 | Sound: output and input switching, volume, mute (middle-click), headphone charge | Done | CoreAudio |
-| Trash: open, empty (with confirmation), count, drop files to trash | Done | Count needs Full Disk Access, otherwise Finder via Automation |
+| Trash: open, empty (with confirmation), count, drop files to trash | Done | Count needs Full Disk Access. Without it, Finder is asked (Automation) only after you open the Trash menu |
 
 ## Multi-monitor
 
@@ -144,5 +144,5 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 |---|---|---|
 | Permissions pane and welcome window | Done | |
 | Launch at login | Done | `SMAppService` |
-| Every setting exposed as a `defaults` key | Done | `defaults write com.marafa.macbar <key> …` |
+| Every setting exposed as a `defaults` key | Done | `defaults write com.marafa.macbar <key> …`, then relaunch |
 | Licensing, trial, registration, App Store build | Skipped | |

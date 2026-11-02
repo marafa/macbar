@@ -191,12 +191,7 @@ enum SystemInfo {
 }
 
 enum Power {
-    private static func run(_ source: String) {
-        DispatchQueue.global(qos: .userInitiated).async {
-            var error: NSDictionary?
-            NSAppleScript(source: source)?.executeAndReturnError(&error)
-        }
-    }
+    private static func run(_ source: String) { AppleScriptRunner.run(source) }
 
     static func sleep() { run("tell application \"System Events\" to sleep") }
     static func restart(confirm: Bool) {
@@ -521,6 +516,7 @@ enum MenuBuilder {
     }
 
     static func trashMenu(_ trash: TrashService) -> NSMenu {
+        if trash.count == nil { trash.refreshFromFinder() }
         let menu = NSMenu()
         if let n = trash.count { menu.header(n == 1 ? "1 item" : "\(n) items") }
         menu.add(ActionItem("Open Trash") { trash.open() })

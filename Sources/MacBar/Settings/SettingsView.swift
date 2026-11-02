@@ -508,7 +508,7 @@ struct AdvancedPane: View {
                     """)
                 .font(.system(.caption, design: .monospaced))
                 .textSelection(.enabled)
-                Text("Every setting in this window is stored under its own key, so any of them can be set this way. Changes apply immediately.")
+                Text("Every setting in this window is stored under its own key, so any of them can be set this way. Relaunch MacBar to apply.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Files") {

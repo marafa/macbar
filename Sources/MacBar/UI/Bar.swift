@@ -161,7 +161,7 @@ final class BarController {
             }
             if !panel.isVisible { panel.orderFrontRegardless() }
         }
-        view.layoutContent(tiles: tiles, tileLength: tileLength, mainLength: vertical ? frame.height : frame.width)
+        view.layoutContent(tiles: tiles, tileLength: tileLength, size: frame.size)
         panel.invalidateShadow()
         updateAutoHide()
     }
@@ -342,6 +342,7 @@ final class BarView: NSView {
     private var separators: [CGFloat] = []
     private var favoritesRegion: NSRect = .zero
     private var resizing = false
+    private var layoutSize: NSSize = .zero
 
     private var vertical: Bool { settings.edge.isVertical }
 
@@ -514,7 +515,10 @@ final class BarView: NSView {
 
     // MARK: Layout
 
-    func layoutContent(tiles: [TileModel], tileLength: CGFloat, mainLength: CGFloat) {
+    /// Lays out against the target size: the panel may still be animating from its old frame.
+    func layoutContent(tiles: [TileModel], tileLength: CGFloat, size: NSSize) {
+        layoutSize = size
+        let mainLength = vertical ? size.height : size.width
         let pad = Self.padding
         separators.removeAll()
 
@@ -601,8 +605,8 @@ final class BarView: NSView {
 
     private func regionRect(main: CGFloat, length: CGFloat) -> NSRect {
         vertical
-            ? NSRect(x: 0, y: bounds.height - main - length, width: bounds.width, height: length)
-            : NSRect(x: main, y: 0, width: length, height: bounds.height)
+            ? NSRect(x: 0, y: layoutSize.height - main - length, width: layoutSize.width, height: length)
+            : NSRect(x: main, y: 0, width: length, height: layoutSize.height)
     }
 
     /// `line == nil` spans every row.
@@ -611,14 +615,14 @@ final class BarView: NSView {
         let lines = CGFloat(rows)
         let frame: NSRect
         if vertical {
-            let y = bounds.height - main - length
+            let y = layoutSize.height - main - length
             if let line {
                 frame = NSRect(x: pad + CGFloat(line) * lineThickness, y: y, width: lineThickness, height: length)
             } else {
                 frame = NSRect(x: pad, y: y, width: lines * lineThickness, height: length)
             }
         } else if let line {
-            frame = NSRect(x: main, y: bounds.height - pad - CGFloat(line + 1) * lineThickness,
+            frame = NSRect(x: main, y: layoutSize.height - pad - CGFloat(line + 1) * lineThickness,
                            width: length, height: lineThickness)
         } else {
             frame = NSRect(x: main, y: pad, width: length, height: lines * lineThickness)

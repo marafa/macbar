@@ -15,7 +15,7 @@ final class SettingsStore: ObservableObject {
 
     private init() {
         settings = SettingsCoding.decode(defaults.dictionaryRepresentation())
-        // Picks up `defaults write` edits made while running.
+        // Keeps in-process writers in sync; `defaults write` from Terminal needs a relaunch.
         token = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification,
                                                        object: defaults, queue: .main) { [weak self] _ in
             guard let self, !self.isSaving else { return }

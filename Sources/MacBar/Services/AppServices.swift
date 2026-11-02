@@ -52,7 +52,7 @@ final class BadgeService {
 final class PlayerService {
     private(set) var progress: [String: Double] = [:]
     private(set) var artworkColor: RGBA?
-    private let queue = DispatchQueue(label: "com.marafa.macbar.player", qos: .utility)
+    private let queue = AppleScriptRunner.queue
     private var timer: Timer?
     private var lastTrackKey = ""
     var wantsArtwork = false
@@ -138,11 +138,7 @@ final class PlayerService {
         return Palettes.dominantColor(rgba: pixels, width: side, height: side)
     }
 
-    private static func run(_ source: String) -> NSAppleEventDescriptor? {
-        var error: NSDictionary?
-        let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
-        return error == nil ? result : nil
-    }
+    private static func run(_ source: String) -> NSAppleEventDescriptor? { AppleScriptRunner.runOnQueue(source) }
 }
 
 /// CPU and memory per app, sampled while the activity modifier is held.
@@ -231,18 +227,27 @@ final class TrashService {
         poll()
     }
 
+    /// Set once the user opens the Trash menu, so Finder's Automation prompt is never unprompted.
+    var finderFallbackEnabled = false
+    private var lastFinderQuery = Date.distantPast
+
     func poll() {
         if let items = try? FileManager.default.contentsOfDirectory(atPath: Self.url.path) {
             update(items.filter { !$0.hasPrefix(".") }.count)
             return
         }
-        // Without Full Disk Access, ask Finder instead (Automation permission).
-        DispatchQueue.global(qos: .utility).async {
-            var error: NSDictionary?
-            let n = NSAppleScript(source: "tell application \"Finder\" to return count of items of trash")?
-                .executeAndReturnError(&error).int32Value
-            DispatchQueue.main.async { self.update(error == nil ? n.map(Int.init) : nil) }
+        // Without Full Disk Access, ask Finder instead (Automation), at most once a minute.
+        guard finderFallbackEnabled, Date().timeIntervalSince(lastFinderQuery) > 60 else { return }
+        lastFinderQuery = Date()
+        AppleScriptRunner.run("tell application \"Finder\" to return count of items of trash") { [weak self] result in
+            self?.update(result.map { Int($0.int32Value) })
         }
+    }
+
+    func refreshFromFinder() {
+        finderFallbackEnabled = true
+        lastFinderQuery = .distantPast
+        poll()
     }
 
     private func update(_ newCount: Int?) {
@@ -256,10 +261,9 @@ final class TrashService {
     func open() { NSWorkspace.shared.open(Self.url) }
 
     func empty() {
-        DispatchQueue.global(qos: .userInitiated).async {
-            var error: NSDictionary?
-            NSAppleScript(source: "tell application \"Finder\" to empty trash")?.executeAndReturnError(&error)
-            DispatchQueue.main.async { self.poll() }
+        AppleScriptRunner.run("tell application \"Finder\" to empty trash") { [weak self] _ in
+            self?.lastFinderQuery = .distantPast
+            self?.poll()
         }
     }
 
