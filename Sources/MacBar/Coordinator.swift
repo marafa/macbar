@@ -16,6 +16,7 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
 
     private var bars: [BarController] = []
     private let previews = PreviewController()
+    private let avoidance = WindowAvoidance()
     private let calendar = CalendarPanel()
     private var settingsWindow: NSWindow?
     private var welcomeWindow: NSWindow?
@@ -231,6 +232,13 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
             content.activity = activity.samples
             content.status = status
             bar.render(content, settings: s, palette: palette, primaryWidth: primaryWidth)
+        }
+
+        if s.keepWindowsClear && !s.autoHide {
+            let areas = bars.filter(\.revealed).map {
+                WindowAvoidance.BarArea(frame: $0.targetFrame, edge: s.edge, screen: $0.screen)
+            }
+            avoidance.enforce(apps: appsModel.apps, bars: areas, model: appsModel)
         }
     }
 

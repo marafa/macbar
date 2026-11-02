@@ -148,6 +148,10 @@ struct GeneralPane: View {
                 Toggle("Show only apps on the current Space", isOn: $store.settings.currentSpaceOnly)
             }
             Section("Behavior") {
+                Toggle("Keep windows from going under the bar", isOn: $store.settings.keepWindowsClear)
+                    .disabled(store.settings.autoHide)
+                Text("macOS only lets its own Dock reserve screen space, so MacBar moves or shrinks windows that overlap the bar.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Toggle("Automatically hide and show the bar", isOn: $store.settings.autoHide)
                 if store.settings.autoHide {
                     Slider(value: $store.settings.autoHideDelay, in: 0...2) {
