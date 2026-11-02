@@ -65,7 +65,7 @@ public struct BarSettings: Codable, Equatable, Sendable {
     public var centerAlignment = false
     public var displayTarget = "main"
     public var mirrorMode = false
-    public var autoHide = false
+    public var autoHide = true
     public var autoHideDelay = 0.4
     /// Move or shrink windows that slide under the bar (ignored while auto-hide is on).
     public var keepWindowsClear = true

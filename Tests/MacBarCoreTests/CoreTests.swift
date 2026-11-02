@@ -3,6 +3,10 @@ import CoreGraphics
 @testable import MacBarCore
 
 final class SettingsTests: XCTestCase {
+    func testAutoHideIsDefault() {
+        XCTAssertTrue(BarSettings().autoHide)
+    }
+
     func testDefaultsAreTaskbarPreset() {
         XCTAssertTrue(BarSettings().matches(.taskbar))
         XCTAssertFalse(BarSettings().matches(.dock))

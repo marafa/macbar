@@ -164,6 +164,7 @@ final class AppsModel: ObservableObject {
             }
 
             var windowsByPid: [pid_t: [WindowInfo]] = [:]
+            let axTrusted = AXIsProcessTrusted()
             for raw in cgWindows {
                 let element = elements[raw.id]
                 let subrole = element?.subrole
@@ -171,8 +172,15 @@ final class AppsModel: ObservableObject {
                 let isStandard = subrole == kAXStandardWindowSubrole || subrole == kAXDialogSubrole
                 // Without AX, keep only windows on another Space that look like real windows;
                 // AX already reports every real window on the current Space.
-                let plausible = element == nil && !spaces.isEmpty && active.isDisjoint(with: spaces)
-                    && raw.frame.width >= 100 && raw.frame.height >= 60
+                // Without an AX element, keep windows that belong to a Space and look like real
+                // windows: titled, or big enough (Chrome alone keeps ~200 small helper windows).
+                // With AX working, current-Space windows always have elements, so only other
+                // Spaces need this; without AX it applies everywhere.
+                let looksReal = raw.title.isEmpty
+                    ? raw.frame.width >= 200 && raw.frame.height >= 150
+                    : raw.frame.width >= 100 && raw.frame.height >= 60
+                let plausible = element == nil && !spaces.isEmpty && looksReal
+                    && (!axTrusted || active.isDisjoint(with: spaces))
                 guard isStandard || plausible else { continue }
                 if self.firstSeen[raw.id] == nil { self.seenCounter += 1; self.firstSeen[raw.id] = self.seenCounter }
                 var title = raw.title

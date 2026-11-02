@@ -137,7 +137,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 | Feature | Status | Where / notes |
 |---|---|---|
 | Keep windows clear of the bar (MacBar addition) | Done | Moves or shrinks overlapping windows via AX, since macOS doesn't let third-party apps reserve screen space. On by default; off while auto-hide is on |
-| Auto-hide with a delay | Done | Revealed by moving the mouse to the screen edge |
+| Auto-hide with a delay | Done | On by default. Revealed by moving the mouse to the screen edge |
 | Dock and Taskbar presets | Done | `BarSettings.apply(_:)` (unit-tested) |
 | Hide Apple's Dock | Done | Settings toggle using the `autohide-delay 1000` trick; turning it off restores the Dock |
 
