@@ -296,7 +296,11 @@ struct AppsPane: View {
                     Text("Alphabetical").tag(AppOrder.alphabetical)
                     Text("Manual").tag(AppOrder.manual)
                 }
-                Toggle("Left-click shows the grouped window list", isOn: $store.settings.leftClickShowsGroupedList)
+                Picker("Clicking a grouped tile", selection: $store.settings.groupClick) {
+                    Text("Opens its only window, or lists several").tag(GroupClick.smart)
+                    Text("Always lists its windows").tag(GroupClick.list)
+                    Text("Brings the app forward").tag(GroupClick.activate)
+                }
                 Toggle("Clicking the active app hides it", isOn: $store.settings.clickingActiveAppHidesIt)
                 Toggle("Exclude apps without windows", isOn: $store.settings.excludeAppsWithoutWindows)
                 Toggle("Flash apps when their badge count goes up", isOn: $store.settings.flashOnNewBadge)

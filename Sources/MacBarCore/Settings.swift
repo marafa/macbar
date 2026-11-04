@@ -13,6 +13,14 @@ public enum WindowGrouping: String, Codable, CaseIterable, Sendable {
     case always, never, automatic
 }
 
+/// What a plain left-click on a grouped tile does.
+public enum GroupClick: String, Codable, CaseIterable, Sendable {
+    /// One window: bring it up. Several: show the window list.
+    case smart
+    case list
+    case activate
+}
+
 public enum AppOrder: String, Codable, CaseIterable, Sendable {
     case launch, alphabetical, manual
 }
@@ -73,7 +81,7 @@ public struct BarSettings: Codable, Equatable, Sendable {
 
     // Apps and windows
     public var grouping: WindowGrouping = .automatic
-    public var leftClickShowsGroupedList = true
+    public var groupClick: GroupClick = .smart
     public var showAppTitles = true
     public var clickingActiveAppHidesIt = true
     public var appOrder: AppOrder = .launch
@@ -138,7 +146,7 @@ public struct BarSettings: Codable, Equatable, Sendable {
             pinEnd = false
             showAppTitles = false
             grouping = .always
-            leftClickShowsGroupedList = false
+            groupClick = .activate
             showFavoriteSeparators = true
             showClock = false
             clickingActiveAppHidesIt = false
@@ -147,7 +155,7 @@ public struct BarSettings: Codable, Equatable, Sendable {
             pinEnd = true
             showAppTitles = true
             grouping = .automatic
-            leftClickShowsGroupedList = true
+            groupClick = .smart
             showFavoriteSeparators = false
             showClock = true
             clickingActiveAppHidesIt = true

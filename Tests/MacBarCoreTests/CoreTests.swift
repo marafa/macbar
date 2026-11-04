@@ -204,8 +204,8 @@ final class OrderingTests: XCTestCase {
 }
 
 final class ClickRoutingTests: XCTestCase {
-    let taskbar = ClickPolicy(clickingActiveAppHidesIt: true, leftClickShowsGroupedList: true)
-    let dock = ClickPolicy(clickingActiveAppHidesIt: false, leftClickShowsGroupedList: false)
+    let taskbar = ClickPolicy(clickingActiveAppHidesIt: true, groupClick: .smart)
+    let dock = ClickPolicy(clickingActiveAppHidesIt: false, groupClick: .activate)
 
     func route(_ b: PointerButton, _ m: ClickModifiers, _ t: ClickTarget, _ p: ClickPolicy? = nil) -> TileAction {
         ClickRouting.action(button: b, modifiers: m, target: t, policy: p ?? taskbar)
@@ -237,6 +237,17 @@ final class ClickRoutingTests: XCTestCase {
         XCTAssertEqual(route(.left, [], .window(isFocused: true)), .minimizeWindow)
         XCTAssertEqual(route(.left, [], .window(isFocused: true), dock), .raiseWindow)
         XCTAssertEqual(route(.left, [], .window(isFocused: false)), .raiseWindow)
+    }
+
+    func testGroupClick() {
+        let one = ClickTarget.app(windowCount: 1, isActive: false, isGrouped: true)
+        let many = ClickTarget.app(windowCount: 20, isActive: false, isGrouped: true)
+        let list = ClickPolicy(clickingActiveAppHidesIt: true, groupClick: .list)
+        XCTAssertEqual(route(.left, [], one), .raiseWindow)
+        XCTAssertEqual(route(.left, [], many), .showGroupMenu)
+        XCTAssertEqual(route(.left, [], .app(windowCount: 1, isActive: true, isGrouped: true)), .hideApp)
+        XCTAssertEqual(route(.left, [], one, list), .showGroupMenu)
+        XCTAssertEqual(route(.left, [], many, dock), .activateApp)
     }
 }
 

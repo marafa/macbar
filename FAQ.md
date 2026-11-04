@@ -71,3 +71,13 @@ To group every app, set Settings > Apps > **Window grouping** to **Always**. The
 ## I have several monitors but the bar only shows on one
 
 Settings > General > Displays > **Show on** picks where the bar appears. Set it to **All screens** (the default) to get a bar on every monitor. Each bar lists only the windows on its own screen; turn on **Mirror mode** to show every app on every bar.
+
+## What happens when I click a grouped tile?
+
+Settings > Apps > **Clicking a grouped tile** sets this:
+
+- **Opens its only window, or lists several** (default): with one window, the click brings that window up. With more, it shows the window list.
+- **Always lists its windows**
+- **Brings the app forward**: the same as clicking its Dock icon.
+
+With **Clicking the active app hides it** on, clicking a one-window tile that's already in front hides the app.

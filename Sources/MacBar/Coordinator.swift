@@ -379,14 +379,15 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
         case .window: target = .window(isFocused: tile.isActive)
         }
         let policy = ClickPolicy(clickingActiveAppHidesIt: settings.clickingActiveAppHidesIt,
-                                 leftClickShowsGroupedList: settings.leftClickShowsGroupedList)
+                                 groupClick: settings.groupClick)
         let action = ClickRouting.action(button: button, modifiers: Self.modifiers(event), target: target, policy: policy)
         let app = tile.app
         let window = tile.window
         switch action {
         case .activateApp: WindowActions.activate(app)
         case .hideApp: WindowActions.hide(app)
-        case .raiseWindow: if let window { WindowActions.raise(window, of: app) }
+        case .raiseWindow:
+            if let window = window ?? windows(for: tile, in: bar).first { WindowActions.raise(window, of: app) }
         case .minimizeWindow: if let window { WindowActions.minimize(window) }
         case .showGroupMenu: popUp(MenuBuilder.groupMenu(app: app, windows: windows(for: tile, in: bar)), from: view, edge: settings.edge)
         case .showInFinder: WindowActions.showInFinder(app, window: window)
@@ -589,7 +590,7 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
 
     func bar(_ bar: BarController, backgroundClick button: PointerButton, event: NSEvent) {
         let action = ClickRouting.action(button: button, modifiers: Self.modifiers(event), target: .bar,
-                                         policy: ClickPolicy(clickingActiveAppHidesIt: false, leftClickShowsGroupedList: false))
+                                         policy: ClickPolicy(clickingActiveAppHidesIt: false, groupClick: .activate))
         switch action {
         case .toggleAutoHide: toggleAutoHide()
         case .contextMenu:

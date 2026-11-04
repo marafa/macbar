@@ -31,7 +31,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 |---|---|---|
 | Window grouping: Always, Never, Automatic | Done | `Grouping.groupedIDs`. Automatic groups the apps with the most windows first |
 | Grouped tile click: 0 windows toggles the app, 1+ windows opens a list | Done | `ClickRouting`, `MenuBuilder.groupMenu` |
-| "Left-click shows grouped list" setting | Done | |
+| Grouped-tile click: open the only window or list several (default), always list, or bring the app forward | Done | |
 | Show app titles | Done | |
 | Single-window apps show the app name (`singleWindowUsesTitle` overrides) | Done | |
 | Window count on grouped tiles (`showWindowCount`) | Done | |

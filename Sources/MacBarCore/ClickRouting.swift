@@ -36,10 +36,10 @@ public enum TileAction: Equatable, Sendable {
 
 public struct ClickPolicy: Sendable {
     public var clickingActiveAppHidesIt: Bool
-    public var leftClickShowsGroupedList: Bool
-    public init(clickingActiveAppHidesIt: Bool, leftClickShowsGroupedList: Bool) {
+    public var groupClick: GroupClick
+    public init(clickingActiveAppHidesIt: Bool, groupClick: GroupClick) {
         self.clickingActiveAppHidesIt = clickingActiveAppHidesIt
-        self.leftClickShowsGroupedList = leftClickShowsGroupedList
+        self.groupClick = groupClick
     }
 }
 
@@ -73,7 +73,14 @@ public enum ClickRouting {
 
         switch target {
         case let .app(windowCount, isActive, isGrouped):
-            if isGrouped && windowCount >= 1 && policy.leftClickShowsGroupedList { return .showGroupMenu }
+            if isGrouped && windowCount >= 1 {
+                switch policy.groupClick {
+                case .list: return .showGroupMenu
+                case .smart where windowCount > 1: return .showGroupMenu
+                case .smart: return isActive && policy.clickingActiveAppHidesIt ? .hideApp : .raiseWindow
+                case .activate: break
+                }
+            }
             return isActive && policy.clickingActiveAppHidesIt ? .hideApp : .activateApp
         case let .window(isFocused):
             return isFocused && policy.clickingActiveAppHidesIt ? .minimizeWindow : .raiseWindow
