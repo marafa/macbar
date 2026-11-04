@@ -81,3 +81,16 @@ Settings > Apps > **Clicking a grouped tile** sets this:
 - **Brings the app forward**: the same as clicking its Dock icon.
 
 With **Clicking the active app hides it** on, clicking a one-window tile that's already in front hides the app.
+
+## Why isn't Finder in the bar?
+
+The bar shows Finder only when it has an open window: on the screen that window is on. Finder's desktop doesn't count as a window. When no Finder window is open, Finder appears only on the main screen's bar, and not on your other monitors.
+
+To open a Finder window from the bar:
+
+- **Trash** item > **Open Trash** opens a Finder window. Use ⌘↑ to go up from there.
+- ⌘-click any app tile to show that app in Finder.
+- Add folders to Favorites. Clicking one opens it in Finder.
+- Pin Finder itself as a favorite. Drag `/System/Library/CoreServices/Finder.app` onto the favorites area of the bar.
+
+Outside the bar, ⌥⌘Space opens a Finder search window, or click the desktop and press ⌘N.
