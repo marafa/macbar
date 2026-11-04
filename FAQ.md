@@ -91,6 +91,19 @@ To open a Finder window from the bar:
 - **Trash** item > **Open Trash** opens a Finder window. Use ⌘↑ to go up from there.
 - ⌘-click any app tile to show that app in Finder.
 - Add folders to Favorites. Clicking one opens it in Finder.
-- Pin Finder itself as a favorite. Drag `/System/Library/CoreServices/Finder.app` onto the favorites area of the bar.
+- Pin Finder itself as a favorite: Settings > Favorites > **Add…**, then choose `/System/Library/CoreServices/Finder.app`.
 
 Outside the bar, ⌥⌘Space opens a Finder search window, or click the desktop and press ⌘N.
+
+## Where is the favorites area of the bar?
+
+It's at the start of the bar: the left end on a horizontal bar, the top on a vertical one. It sits just after the MacBar menu button, before the app tiles. When it's empty it takes up no space, but you can still drop onto it.
+
+To add favorites:
+
+- Settings > Favorites > **Add…**
+- Drag files, folders or apps onto the bar just after the MacBar menu button
+- Drag an app tile there
+- In Finder, Services > **Add to MacBar Favorites**
+
+Drag a favorite to reorder it, and remove favorites in Settings > Favorites.
