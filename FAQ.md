@@ -84,7 +84,7 @@ With **Clicking the active app hides it** on, clicking a one-window tile that's 
 
 ## Why isn't Finder in the bar?
 
-The bar shows Finder only when it has an open window: on the screen that window is on. Finder's desktop doesn't count as a window. When no Finder window is open, Finder appears only on the main screen's bar, and not on your other monitors.
+Finder's desktop doesn't count as a window. On each monitor's bar, Finder shows up only when a Finder window is open on that monitor. With no Finder windows open, it appears only on the main screen's bar.
 
 To open a Finder window from the bar:
 
