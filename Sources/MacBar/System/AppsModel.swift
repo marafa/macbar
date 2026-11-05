@@ -48,6 +48,7 @@ struct AppInfo: Identifiable, Equatable, Orderable {
 final class AppsModel: ObservableObject {
     @Published private(set) var apps: [AppInfo] = []
     @Published private(set) var activeSpaces: Set<UInt64> = []
+    @Published private(set) var desktops = DesktopLayout()
 
     private let queue = DispatchQueue(label: "com.marafa.macbar.apps", qos: .userInitiated)
     private let lock = NSLock()
@@ -132,6 +133,7 @@ final class AppsModel: ObservableObject {
             var unresponsive = Set<pid_t>()
             var active = Set<UInt64>()
             for uuid in screens { if let s = Private.currentSpace(displayUUID: uuid) { active.insert(s) } }
+            let desktops = Private.desktopLayout()
 
             for seed in seeds where !seed.isLaunching {
                 let appElement = AXUIElement.app(seed.pid)
@@ -213,6 +215,7 @@ final class AppsModel: ObservableObject {
                 self.inFlight = false
                 if self.apps != apps { self.apps = apps }
                 if self.activeSpaces != active { self.activeSpaces = active }
+                if self.desktops != desktops { self.desktops = desktops }
             }
         }
     }

@@ -117,3 +117,23 @@ Yes. Go to Settings > Status Items > **Menu button icon** and pick one of these:
 - **Image file…**: choose a PNG, PDF, SVG or other image. MacBar uses the file where it is, so don't move or delete it afterwards.
 
 The Apple logo isn't one of the built-in choices. Apple's trademark rules don't allow apps to use it as their own icon. On your own Mac you can type `apple.logo` in the SF Symbol field. MacBar loads the symbol from macOS, and nothing is bundled with the app.
+
+## Does MacBar support virtual desktops (Spaces)?
+
+Yes. The desktop switcher sits on the right of each bar and shows one numbered box per desktop on that monitor. The current desktop is highlighted.
+
+- **Click a number** to switch to that desktop.
+- **Right-click** for Mission Control, which is where you add and remove desktops, and a shortcut to the keyboard settings.
+- Turn it off in Settings > Status Items > **Desktop switcher**.
+
+The numbers count across all monitors, the same way macOS's "Switch to Desktop N" shortcuts do.
+
+macOS has no public way for apps to switch desktops, so MacBar does it in one of these ways, in this order:
+
+1. It presses ⌃1, ⌃2 and so on. These shortcuts only work once you turn them on. Add the desktops in Mission Control first, then go to System Settings > Keyboard > Keyboard Shortcuts > Mission Control and turn on **Switch to Desktop N**. This is the fastest and most reliable way.
+2. It brings up a window that's on that desktop. macOS then switches there.
+3. It presses ⌃← or ⌃→ until it reaches the desktop. Each step animates.
+
+MacBar can't create desktops, remove them or move windows between them. Recent macOS versions block that for other apps unless System Integrity Protection is turned off.
+
+Settings > General > Displays > **Show only apps on the current Space** limits the app tiles to the desktop you're on.

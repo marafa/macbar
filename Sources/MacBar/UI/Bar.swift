@@ -15,6 +15,8 @@ struct StatusSnapshot: Equatable {
     var deviceCount = 0
     var clockTime = ""
     var clockDate = ""
+    var desktops: [Desktop] = []
+    var currentDesktop: UInt64?
 }
 
 struct BarAppEntry: Equatable {
@@ -177,6 +179,7 @@ final class BarController {
 
     static func statusKinds(settings: BarSettings, status: StatusSnapshot) -> [StatusKind] {
         var kinds: [StatusKind] = []
+        if settings.showDesktops && !status.desktops.isEmpty { kinds.append(.desktops) }
         if settings.showDevices { kinds.append(.devices) }
         if settings.showBattery && status.hasBattery { kinds.append(.battery) }
         if settings.showSound { kinds.append(.sound) }
@@ -491,6 +494,9 @@ final class BarView: NSView {
                         ? icon : BarSettings.defaultMenuIcon
                 }
                 v.toolTip = "MacBar"
+            case .desktops:
+                v.desktops = s.desktops.map { ($0.number, $0.id == s.currentDesktop) }
+                v.toolTip = "Desktops: click to switch, right-click for Mission Control"
             case .devices:
                 v.symbolName = "externaldrive.connected.to.line.below"
                 v.badge = nil

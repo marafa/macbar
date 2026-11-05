@@ -503,11 +503,14 @@ struct StatusPane: View {
         Form {
             Toggle("MacBar menu button", isOn: $store.settings.menuAbout)
             if store.settings.menuAbout { MenuIconPicker(store: store) }
+            Toggle("Desktop switcher", isOn: $store.settings.showDesktops)
             Toggle("Devices (drives, Bluetooth, accessories)", isOn: $store.settings.showDevices)
             Toggle("Battery", isOn: $store.settings.showBattery)
             Toggle("Sound (middle-click to mute)", isOn: $store.settings.showSound)
             Toggle("Trash", isOn: $store.settings.showTrash)
             Toggle("Clock", isOn: $store.settings.showClock)
+            Text("The desktop switcher works best with the \"Switch to Desktop N\" shortcuts turned on in System Settings > Keyboard > Keyboard Shortcuts > Mission Control.")
+                .font(.caption).foregroundStyle(.secondary)
             Text("The Trash item count needs Full Disk Access, or Automation access to Finder.")
                 .font(.caption).foregroundStyle(.secondary)
         }

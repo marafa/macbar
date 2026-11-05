@@ -126,6 +126,7 @@ public struct BarSettings: Codable, Equatable, Sendable {
     public var showBattery = true
     public var showSound = true
     public var showTrash = true
+    public var showDesktops = true
 
     // Shortcuts
     public var activityModifier: ActivityModifier = .rightControl

@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import MacBarCore
 
 /// Private SkyLight / HIServices calls, resolved at runtime so a missing symbol
 /// disables one feature instead of crashing at launch.
@@ -59,24 +60,10 @@ enum Private {
         return id == 0 ? nil : id
     }
 
-    struct SpaceInfo { let id: UInt64; let number: Int; let displayUUID: String }
-
-    /// User spaces in Mission Control order, numbered from 1 across displays.
-    static func allSpaces() -> [SpaceInfo] {
+    static func desktopLayout() -> DesktopLayout {
         guard let fn = managedDisplaySpacesFn, let cid = connection,
-              let displays = fn(cid)?.takeRetainedValue() as? [[String: Any]] else { return [] }
-        var result: [SpaceInfo] = []
-        var number = 1
-        for display in displays {
-            let uuid = display["Display Identifier"] as? String ?? ""
-            for space in display["Spaces"] as? [[String: Any]] ?? [] {
-                guard let id = (space["id64"] as? NSNumber)?.uint64Value ?? (space["ManagedSpaceID"] as? NSNumber)?.uint64Value
-                else { continue }
-                result.append(SpaceInfo(id: id, number: number, displayUUID: uuid))
-                number += 1
-            }
-        }
-        return result
+              let displays = fn(cid)?.takeRetainedValue() as? [[String: Any]] else { return DesktopLayout() }
+        return DesktopLayout(managedDisplaySpaces: displays)
     }
 
     /// AX elements for windows on other Spaces, which kAXWindows does not return.

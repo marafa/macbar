@@ -111,6 +111,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 | Main, primary, a specific screen, or all screens | Done | Default: all screens |
 | Per-screen bars that show only that screen's windows | Done | |
 | Mirror mode | Done | |
+| Desktop (Spaces) switcher: numbered boxes per monitor, click to switch, right-click for Mission Control | Done | Uses the Mission Control shortcuts, so it can't create, remove or move between desktops |
 
 ## Appearance
 

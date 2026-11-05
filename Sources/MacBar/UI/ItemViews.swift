@@ -308,7 +308,7 @@ final class FavoriteView: BarItemView {
 // MARK: - Status items (menu button, devices, battery, sound, trash, clock)
 
 enum StatusKind: String, CaseIterable {
-    case menu, devices, battery, sound, trash, clock
+    case menu, desktops, devices, battery, sound, trash, clock
 }
 
 final class StatusItemView: BarItemView {
@@ -319,6 +319,10 @@ final class StatusItemView: BarItemView {
     var secondaryText: String? { didSet { if secondaryText != oldValue { needsDisplay = true } } }
     var badge: String? { didSet { needsDisplay = true } }
     var vertical = false
+    /// Desktop numbers and whether each is current, for `.desktops`.
+    var desktops: [(number: Int, current: Bool)] = [] {
+        didSet { if !desktops.elementsEqual(oldValue, by: ==) { needsDisplay = true } }
+    }
 
     init(kind: StatusKind) {
         self.kind = kind
@@ -329,6 +333,7 @@ final class StatusItemView: BarItemView {
 
     /// Main-axis length the item wants.
     func preferredLength(rowThickness: CGFloat, crossSize: CGFloat) -> CGFloat {
+        if kind == .desktops { return CGFloat(max(desktops.count, 1)) * desktopCell(rowThickness) + 4 }
         guard kind == .clock, let text else { return rowThickness }
         let font = NSFont.monospacedDigitSystemFont(ofSize: metrics.fontSize, weight: .medium)
         if vertical {
@@ -354,6 +359,10 @@ final class StatusItemView: BarItemView {
             drawClock(rect, color: fg)
             return
         }
+        if kind == .desktops {
+            drawDesktops(color: fg)
+            return
+        }
         let size = max(12, metrics.iconSize * 0.62)
         let img = image ?? symbol(symbolName, size: size, color: fg)
         if let img {
@@ -366,6 +375,38 @@ final class StatusItemView: BarItemView {
                 drawCapsule(badge, at: NSPoint(x: r.maxX + 6, y: r.maxY + 4), fontSize: max(8, metrics.fontSize - 3),
                             fill: palette.secondary.nsColor, textColor: palette.background.nsColor.withAlphaComponent(1))
             }
+        }
+    }
+
+    private func desktopCell(_ rowThickness: CGFloat) -> CGFloat { (rowThickness * 0.7).rounded() }
+
+    private func desktopRect(_ i: Int) -> NSRect {
+        let cell = desktopCell(metrics.rowThickness)
+        let box = min(cell - 4, (vertical ? bounds.width : bounds.height) - 8)
+        let along = 2 + CGFloat(i) * cell + (cell - box) / 2
+        return vertical
+            ? NSRect(x: (bounds.midX - box / 2).rounded(), y: bounds.maxY - along - box, width: box, height: box)
+            : NSRect(x: along, y: (bounds.midY - box / 2).rounded(), width: box, height: box)
+    }
+
+    /// Index of the desktop under a point in this view's coordinates.
+    func desktopIndex(at point: NSPoint) -> Int? {
+        desktops.indices.first { desktopRect($0).insetBy(dx: -2, dy: -2).contains(point) }
+    }
+
+    private func drawDesktops(color: NSColor) {
+        let font = NSFont.monospacedDigitSystemFont(ofSize: max(9, metrics.fontSize - 2), weight: .semibold)
+        for (i, d) in desktops.enumerated() {
+            let r = desktopRect(i)
+            let path = NSBezierPath(roundedRect: r, xRadius: 4, yRadius: 4)
+            if d.current {
+                palette.highlight.nsColor.setFill()
+                path.fill()
+            }
+            color.withAlphaComponent(d.current ? 0.9 : 0.45).setStroke()
+            path.lineWidth = 1
+            path.stroke()
+            drawText("\(d.number)", in: r, font: font, color: color, alignment: .center)
         }
     }
 

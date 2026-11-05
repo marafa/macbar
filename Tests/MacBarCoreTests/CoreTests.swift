@@ -338,3 +338,34 @@ final class PaletteAndFormattingTests: XCTestCase {
         XCTAssertEqual(IconOverrides.fileName(forFolder: "/tmp/x", home: "/Users/me"), "Folder.png")
     }
 }
+
+final class DesktopTests: XCTestCase {
+    let raw: [[String: Any]] = [
+        ["Display Identifier": "A", "Current Space": ["id64": 5],
+         "Spaces": [["id64": 1, "type": 0], ["id64": 9, "type": 4], ["id64": 5, "type": 0]]],
+        ["Display Identifier": "B", "Current Space": ["id64": 7],
+         "Spaces": [["id64": 7, "type": 0], ["id64": 8, "type": 0]]],
+    ]
+
+    func testParseSkipsFullScreenAndNumbersAcrossDisplays() {
+        let layout = DesktopLayout(managedDisplaySpaces: raw)
+        XCTAssertEqual(layout.desktops.map(\.id), [1, 5, 7, 8])
+        XCTAssertEqual(layout.desktops.map(\.number), [1, 2, 3, 4])
+        XCTAssertEqual(layout.desktops(onDisplay: "B").map(\.id), [7, 8])
+        XCTAssertEqual(layout.currentSpace(onDisplay: "A"), 5)
+    }
+
+    func testSteps() {
+        let layout = DesktopLayout(managedDisplaySpaces: raw)
+        XCTAssertEqual(layout.steps(to: layout.desktops[0]), -1)
+        XCTAssertEqual(layout.steps(to: layout.desktops[3]), 1)
+        XCTAssertEqual(layout.steps(to: layout.desktops[2]), 0)
+    }
+
+    func testSingleDisplayEntryIsShared() {
+        let layout = DesktopLayout(managedDisplaySpaces: [raw[1]])
+        XCTAssertEqual(layout.desktops(onDisplay: "other").count, 2)
+        XCTAssertEqual(layout.currentSpace(onDisplay: "other"), 7)
+    }
+}
+

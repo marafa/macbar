@@ -314,7 +314,7 @@ enum MenuBuilder {
 
     /// Window list for an app, with Space headers when windows span several Spaces.
     static func addWindowItems(_ menu: NSMenu, app: AppInfo, windows: [WindowInfo]) {
-        let spaceNumbers = Dictionary(Private.allSpaces().map { ($0.id, $0.number) }, uniquingKeysWith: { a, _ in a })
+        let spaceNumbers = Dictionary(Private.desktopLayout().desktops.map { ($0.id, $0.number) }, uniquingKeysWith: { a, _ in a })
         let numbered = windows.map { w in (w, w.spaces.compactMap { spaceNumbers[$0] }.first) }
         let distinct = Set(numbered.compactMap(\.1))
         let grouped = distinct.count > 1

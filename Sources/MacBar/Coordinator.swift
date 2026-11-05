@@ -47,6 +47,7 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
             self?.scheduleRender()
         }.store(in: &cancellables)
         appsModel.$activeSpaces.sink { [weak self] _ in self?.scheduleRender() }.store(in: &cancellables)
+        appsModel.$desktops.sink { [weak self] _ in self?.scheduleRender() }.store(in: &cancellables)
         settingsStore.$settings.sink { [weak self] new in
             DispatchQueue.main.async { self?.settingsChanged(new) }
         }.store(in: &cancellables)
@@ -231,6 +232,9 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
             content.progress = player.progress
             content.activity = activity.samples
             content.status = status
+            let uuid = bar.screen.displayUUID
+            content.status.desktops = appsModel.desktops.desktops(onDisplay: uuid)
+            content.status.currentDesktop = appsModel.desktops.currentSpace(onDisplay: uuid)
             bar.render(content, settings: s, palette: palette, primaryWidth: primaryWidth)
         }
 
@@ -534,6 +538,20 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
         case .menu:
             popUp(button == .right ? MenuBuilder.barMenu(host: self, toggleAutoHide: { [weak self] in self?.toggleAutoHide() })
                                    : MenuBuilder.mainMenu(host: self), from: view, edge: edge)
+        case .desktops:
+            if button == .left && !event.modifierFlags.contains(.control) {
+                guard let v = view as? StatusItemView,
+                      let i = v.desktopIndex(at: v.convert(event.locationInWindow, from: nil)) else { break }
+                let row = appsModel.desktops.desktops(onDisplay: bar.screen.displayUUID)
+                if row.indices.contains(i) { DesktopSwitcher.switchTo(row[i], layout: appsModel.desktops, apps: appsModel.apps) }
+            } else {
+                let menu = NSMenu()
+                menu.add(ActionItem("Mission Control") { DesktopSwitcher.openMissionControl() })
+                menu.add(ActionItem("Desktop Shortcuts…") {
+                    SystemInfo.openSettings("com.apple.Keyboard-Settings.extension")
+                })
+                popUp(menu, from: view, edge: edge)
+            }
         case .devices: popUp(MenuBuilder.devicesMenu(devices), from: view, edge: edge)
         case .battery: popUp(MenuBuilder.batteryMenu(battery.info), from: view, edge: edge)
         case .sound:
