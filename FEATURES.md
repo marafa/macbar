@@ -81,6 +81,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 | Lock Screen, Sleep, Restart, Shut Down, Log Out (hold ⌥ to skip confirmation) | Done | |
 | Force Quit… | Done | Opens the system Force Quit panel |
 | Hide the MacBar menu button (`menuAbout`) | Done | |
+| Custom menu button icon: preset, any SF Symbol, or an image file | Done | Settings > Status Items |
 | Command assistant / MacBar Cloud | Skipped | You chose to skip it |
 
 ## Clock and calendar

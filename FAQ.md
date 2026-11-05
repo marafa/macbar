@@ -107,3 +107,13 @@ To add favorites:
 - In Finder, Services > **Add to MacBar Favorites**
 
 Drag a favorite to reorder it, and remove favorites in Settings > Favorites.
+
+## Can I change the MacBar menu button's icon?
+
+Yes. Go to Settings > Status Items > **Menu button icon** and pick one of these:
+
+- One of the built-in symbols
+- **SF Symbol…**: type any symbol name from Apple's free SF Symbols app, for example `globe`
+- **Image file…**: choose a PNG, PDF, SVG or other image. MacBar uses the file where it is, so don't move or delete it afterwards.
+
+The Apple logo isn't one of the built-in choices. Apple's trademark rules don't allow apps to use it as their own icon. On your own Mac you can type `apple.logo` in the SF Symbol field. MacBar loads the symbol from macOS, and nothing is bundled with the app.

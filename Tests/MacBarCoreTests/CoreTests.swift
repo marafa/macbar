@@ -7,6 +7,10 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(BarSettings().autoHide)
     }
 
+    func testMenuIconDefaultsToGrid() {
+        XCTAssertEqual(BarSettings().menuIcon, "circle.grid.2x2.fill")
+    }
+
     func testBarIsOnAllScreensByDefault() {
         XCTAssertEqual(BarSettings().displayTarget, "all")
     }

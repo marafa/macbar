@@ -103,6 +103,8 @@ public struct BarSettings: Codable, Equatable, Sendable {
     public var favorites: [String] = []
     public var showFavoriteSeparators = false
     public var menuAbout = true
+    /// SF Symbol name, or an absolute path to an image file.
+    public var menuIcon = BarSettings.defaultMenuIcon
     public var menuItems: [String] = []
     public var foldersFirst = true
 
@@ -137,6 +139,8 @@ public struct BarSettings: Codable, Equatable, Sendable {
     public var didShowWelcome = false
 
     public init() {}
+
+    public static let defaultMenuIcon = "circle.grid.2x2.fill"
 
     public mutating func apply(_ preset: Preset) {
         switch preset {

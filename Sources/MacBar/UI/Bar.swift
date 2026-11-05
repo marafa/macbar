@@ -481,7 +481,15 @@ final class BarView: NSView {
             v.vertical = vertical
             switch kind {
             case .menu:
-                v.symbolName = "circle.grid.2x2.fill"
+                let icon = settings.menuIcon
+                if icon.hasPrefix("/") {
+                    v.image = MenuIconCache.image(at: icon)
+                    v.symbolName = BarSettings.defaultMenuIcon
+                } else {
+                    v.image = nil
+                    v.symbolName = NSImage(systemSymbolName: icon, accessibilityDescription: nil) != nil
+                        ? icon : BarSettings.defaultMenuIcon
+                }
                 v.toolTip = "MacBar"
             case .devices:
                 v.symbolName = "externaldrive.connected.to.line.below"
@@ -789,4 +797,15 @@ final class OverlayView: NSView {
     var drawer: (() -> Void)?
     override func draw(_ dirtyRect: NSRect) { drawer?() }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
+enum MenuIconCache {
+    private static var cache: [String: NSImage] = [:]
+
+    static func image(at path: String) -> NSImage? {
+        if let hit = cache[path] { return hit }
+        guard let image = NSImage(contentsOfFile: path) else { return nil }
+        cache[path] = image
+        return image
+    }
 }

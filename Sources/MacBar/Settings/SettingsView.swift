@@ -2,6 +2,7 @@ import AppKit
 import Carbon
 import MacBarCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum SettingsHosting {
     static func make(store: SettingsStore, coordinator: Coordinator) -> NSViewController {
@@ -436,12 +437,72 @@ struct ClockPane: View {
 
 // MARK: - Status items
 
+struct MenuIconPicker: View {
+    @ObservedObject var store: SettingsStore
+    @State private var editingSymbol = false
+
+    static let presets: [(String, String)] = [
+        ("Grid", BarSettings.defaultMenuIcon), ("Command", "command"), ("Star", "star.fill"),
+        ("Sparkles", "sparkles"), ("Bolt", "bolt.fill"), ("House", "house.fill"),
+        ("Leaf", "leaf.fill"), ("Flame", "flame.fill"),
+    ]
+
+    private var choice: Binding<String> {
+        Binding(
+            get: {
+                let icon = store.settings.menuIcon
+                if icon.hasPrefix("/") { return "image" }
+                return !editingSymbol && Self.presets.contains { $0.1 == icon } ? icon : "symbol"
+            },
+            set: { tag in
+                editingSymbol = tag == "symbol"
+                switch tag {
+                case "image": chooseImage()
+                case "symbol": if store.settings.menuIcon.hasPrefix("/") { store.settings.menuIcon = "" }
+                default: store.settings.menuIcon = tag
+                }
+            })
+    }
+
+    private func chooseImage() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        if panel.runModal() == .OK, let url = panel.url { store.settings.menuIcon = url.path }
+    }
+
+    var body: some View {
+        Picker("Menu button icon", selection: choice) {
+            ForEach(Self.presets, id: \.1) { name, symbol in
+                Label(name, systemImage: symbol).tag(symbol)
+            }
+            Divider()
+            Text("SF Symbol…").tag("symbol")
+            Text("Image file…").tag("image")
+        }
+        switch choice.wrappedValue {
+        case "symbol":
+            TextField("SF Symbol name", text: $store.settings.menuIcon, prompt: Text("e.g. globe"))
+            Text("Any name from Apple's SF Symbols app. Unknown names show the default grid.")
+                .font(.caption).foregroundStyle(.secondary)
+        case "image":
+            HStack {
+                Text(URL(fileURLWithPath: store.settings.menuIcon).lastPathComponent).foregroundStyle(.secondary)
+                Spacer()
+                Button("Choose…") { chooseImage() }
+            }
+        default:
+            EmptyView()
+        }
+    }
+}
+
 struct StatusPane: View {
     @ObservedObject var store: SettingsStore
 
     var body: some View {
         Form {
             Toggle("MacBar menu button", isOn: $store.settings.menuAbout)
+            if store.settings.menuAbout { MenuIconPicker(store: store) }
             Toggle("Devices (drives, Bluetooth, accessories)", isOn: $store.settings.showDevices)
             Toggle("Battery", isOn: $store.settings.showBattery)
             Toggle("Sound (middle-click to mute)", isOn: $store.settings.showSound)
