@@ -134,6 +134,8 @@ macOS has no public way for apps to switch desktops, so MacBar does it in one of
 2. It brings up a window that's on that desktop. macOS then switches there.
 3. It presses ⌃← or ⌃→ until it reaches the desktop. Each step animates.
 
-MacBar can't create desktops, remove them or move windows between them. Recent macOS versions block that for other apps unless System Integrity Protection is turned off.
+To remove a desktop, open Mission Control (or right-click the switcher > **Mission Control**). Move the pointer to the strip of desktops at the top of the screen, hold Option, and click the **×** on the desktop you want to remove. Its windows move to another desktop.
+
+MacBar itself can't create desktops, remove them or move windows between them. Recent macOS versions block that for other apps unless System Integrity Protection is turned off.
 
 Settings > General > Displays > **Show only apps on the current Space** limits the app tiles to the desktop you're on.
