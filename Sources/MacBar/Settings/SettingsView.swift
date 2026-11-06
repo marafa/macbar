@@ -358,7 +358,18 @@ struct FavoritesPane: View {
 
     var body: some View {
         Form {
-            Section("Favorites in the bar") {
+            Section("Where favorites appear") {
+                Picker("Show favorites in", selection: $store.settings.favoritesPlacement) {
+                    Text("The bar").tag(FavoritesPlacement.bar)
+                    Text("The MacBar menu").tag(FavoritesPlacement.menu)
+                    Text("Both").tag(FavoritesPlacement.both)
+                }
+                if store.settings.favoritesPlacement.showsInMenu && !store.settings.menuAbout {
+                    Text("The MacBar menu button is hidden. Turn it on in Status Items to reach this menu.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Section("Favorites") {
                 List {
                     ForEach(store.settings.favorites, id: \.self) { path in
                         HStack {

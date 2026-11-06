@@ -108,6 +108,16 @@ To add favorites:
 
 Drag a favorite to reorder it, and remove favorites in Settings > Favorites.
 
+## Can favorites go in the MacBar menu instead of the bar?
+
+Yes. In Settings > Favorites > **Show favorites in**, choose:
+
+- **The bar** (the default)
+- **The MacBar menu**: favorites appear at the top of the menu, under the menu button. Folders open as submenus.
+- **Both**
+
+Dragging files onto the start of the bar still adds them as favorites, wherever favorites are shown.
+
 ## Can I change the MacBar menu button's icon?
 
 Yes. Go to Settings > Status Items > **Menu button icon** and pick one of these:

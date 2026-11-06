@@ -7,6 +7,12 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(BarSettings().autoHide)
     }
 
+    func testFavoritesPlacement() {
+        XCTAssertEqual(BarSettings().favoritesPlacement, .bar)
+        XCTAssertFalse(FavoritesPlacement.menu.showsInBar)
+        XCTAssertTrue(FavoritesPlacement.both.showsInBar && FavoritesPlacement.both.showsInMenu)
+    }
+
     func testMenuIconDefaultsToGrid() {
         XCTAssertEqual(BarSettings().menuIcon, "circle.grid.2x2.fill")
     }

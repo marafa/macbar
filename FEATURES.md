@@ -57,6 +57,7 @@ UI behavior has not been tested on a device with Accessibility and Screen Record
 | Favorites for apps, folders and files | Done | |
 | Add from a tile's context menu, by dragging files or tiles onto the favorites area, or with the Finder service "Add to MacBar Favorites" | Done | `NSServices` in Info.plist |
 | Separators in the favorites area | Done | |
+| Show favorites in the bar, the MacBar menu, or both | Done | Settings > Favorites |
 | Drop files onto an app tile or app favorite to open them with it | Done | Hovering with a file also spring-loads the app |
 | Folder favorites open nested menus; ⌘-click shows the folder in Finder | Done | `DirectoryMenu` |
 | Reorder favorites by dragging | Done | |

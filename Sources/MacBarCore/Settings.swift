@@ -21,6 +21,12 @@ public enum GroupClick: String, Codable, CaseIterable, Sendable {
     case activate
 }
 
+public enum FavoritesPlacement: String, Codable, CaseIterable, Sendable {
+    case bar, menu, both
+    public var showsInBar: Bool { self != .menu }
+    public var showsInMenu: Bool { self != .bar }
+}
+
 public enum AppOrder: String, Codable, CaseIterable, Sendable {
     case launch, alphabetical, manual
 }
@@ -102,6 +108,7 @@ public struct BarSettings: Codable, Equatable, Sendable {
     // Favorites and menu
     public var favorites: [String] = []
     public var showFavoriteSeparators = false
+    public var favoritesPlacement: FavoritesPlacement = .bar
     public var menuAbout = true
     /// SF Symbol name, or an absolute path to an image file.
     public var menuIcon = BarSettings.defaultMenuIcon

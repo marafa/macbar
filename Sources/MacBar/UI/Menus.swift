@@ -238,12 +238,31 @@ protocol MenuHost: AnyObject {
 }
 
 enum MenuBuilder {
+    /// Folders become submenus; apps and files open.
+    private static func addPathItem(_ menu: NSMenu, path: String, foldersFirst: Bool) {
+        let url = URL(fileURLWithPath: path)
+        let icon = menuIcon(IconProvider.icon(forPath: path))
+        var isDir: ObjCBool = false
+        FileManager.default.fileExists(atPath: path, isDirectory: &isDir)
+        let name = FileManager.default.displayName(atPath: path)
+        if isDir.boolValue && url.pathExtension != "app" {
+            menu.submenu(name, image: icon, DirectoryMenu(url, foldersFirst: foldersFirst))
+        } else {
+            menu.add(ActionItem(name, image: icon) { NSWorkspace.shared.open(url) })
+        }
+    }
+
     static func mainMenu(host: MenuHost) -> NSMenu {
         let settings = host.settingsStore.settings
         let menu = NSMenu()
         let user = NSFullUserName()
         menu.header(user.isEmpty ? NSUserName() : user)
         menu.separator()
+        if settings.favoritesPlacement.showsInMenu && !settings.favorites.isEmpty {
+            menu.header("Favorites")
+            for path in settings.favorites { addPathItem(menu, path: path, foldersFirst: settings.foldersFirst) }
+            menu.separator()
+        }
 
         let computer = NSMenu()
         computer.header(SystemInfo.computerName)
@@ -290,18 +309,7 @@ enum MenuBuilder {
         }
         if !settings.menuItems.isEmpty {
             menu.separator()
-            for path in settings.menuItems {
-                let url = URL(fileURLWithPath: path)
-                let icon = menuIcon(IconProvider.icon(forPath: path))
-                var isDir: ObjCBool = false
-                FileManager.default.fileExists(atPath: path, isDirectory: &isDir)
-                let name = FileManager.default.displayName(atPath: path)
-                if isDir.boolValue && url.pathExtension != "app" {
-                    menu.submenu(name, image: icon, DirectoryMenu(url, foldersFirst: settings.foldersFirst))
-                } else {
-                    menu.add(ActionItem(name, image: icon) { NSWorkspace.shared.open(url) })
-                }
-            }
+            for path in settings.menuItems { addPathItem(menu, path: path, foldersFirst: settings.foldersFirst) }
         }
 
         menu.separator()

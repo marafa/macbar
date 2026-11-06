@@ -226,7 +226,7 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
             }
             var content = BarContent()
             content.entries = entries
-            content.favorites = s.favorites
+            content.favorites = s.favoritesPlacement.showsInBar ? s.favorites : []
             content.badges = badges.badges
             content.flashing = flashing
             content.progress = player.progress
