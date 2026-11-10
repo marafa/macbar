@@ -258,11 +258,6 @@ enum MenuBuilder {
         let user = NSFullUserName()
         menu.header(user.isEmpty ? NSUserName() : user)
         menu.separator()
-        if settings.favoritesPlacement.showsInMenu && !settings.favorites.isEmpty {
-            menu.header("Favorites")
-            for path in settings.favorites { addPathItem(menu, path: path, foldersFirst: settings.foldersFirst) }
-            menu.separator()
-        }
 
         let computer = NSMenu()
         computer.header(SystemInfo.computerName)
@@ -291,6 +286,12 @@ enum MenuBuilder {
             .filter { FileManager.default.fileExists(atPath: $0.path) }
         menu.submenu("Applications", image: symbolIcon("square.grid.3x3"),
                      DirectoryMenu(appDirs, title: "Applications", foldersFirst: settings.foldersFirst))
+
+        if settings.favoritesPlacement.showsInMenu && !settings.favorites.isEmpty {
+            let favorites = NSMenu()
+            for path in settings.favorites { addPathItem(favorites, path: path, foldersFirst: settings.foldersFirst) }
+            menu.submenu("Favorites", image: symbolIcon("star"), favorites)
+        }
 
         let panes = NSMenu()
         panes.add(ActionItem("Open System Settings") { SystemInfo.openSettings() })

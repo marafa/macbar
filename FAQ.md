@@ -113,7 +113,7 @@ Drag a favorite to reorder it, and remove favorites in Settings > Favorites.
 Yes. In Settings > Favorites > **Show favorites in**, choose:
 
 - **The bar** (the default)
-- **The MacBar menu**: favorites appear at the top of the menu, under the menu button. Folders open as submenus.
+- **The MacBar menu**: favorites appear in a **Favorites** submenu, just after **Applications**. Folders open as submenus.
 - **Both**
 
 Dragging files onto the start of the bar still adds them as favorites, wherever favorites are shown.
