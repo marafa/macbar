@@ -55,6 +55,8 @@ final class AppsModel: ObservableObject {
     private var axWindows: [CGWindowID: AXUIElement] = [:]
     private var remoteCache: [pid_t: (known: Set<CGWindowID>, elements: [CGWindowID: AXUIElement])] = [:]
     private var firstSeen: [CGWindowID: Int] = [:]
+    /// Last windows seen per app; a hidden app's windows leave the window list.
+    private var lastWindows: [pid_t: [WindowInfo]] = [:]
     private var seenCounter = 0
     private var unresponsiveStrikes: [pid_t: Int] = [:]
     private var observers: [pid_t: AXObserver] = [:]
@@ -196,10 +198,18 @@ final class AppsModel: ObservableObject {
             let liveIDs = Set(cgWindows.map(\.id))
             self.firstSeen = self.firstSeen.filter { liveIDs.contains($0.key) }
             self.remoteCache = self.remoteCache.filter { pids.contains($0.key) }
+            self.lastWindows = self.lastWindows.filter { pids.contains($0.key) }
 
             let apps = seeds.map { seed -> AppInfo in
-                let windows = (windowsByPid[seed.pid] ?? []).sorted {
+                var windows = (windowsByPid[seed.pid] ?? []).sorted {
                     (self.firstSeen[$0.id] ?? 0) < (self.firstSeen[$1.id] ?? 0)
+                }
+                if seed.isHidden && windows.isEmpty, let last = self.lastWindows[seed.pid] {
+                    windows = last.map {
+                        var w = $0; w.isOnScreen = false; w.isFocused = false; return w
+                    }
+                } else {
+                    self.lastWindows[seed.pid] = windows
                 }
                 return AppInfo(pid: seed.pid, bundleID: seed.bundleID, bundleURL: seed.bundleURL, name: seed.name,
                                launchDate: seed.launchDate, isActive: seed.isActive, isHidden: seed.isHidden,
