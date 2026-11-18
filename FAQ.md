@@ -157,6 +157,7 @@ Yes:
 ```bash
 export HOMEBREW_GITHUB_API_TOKEN=$(gh auth token)
 brew tap marafa-sugarcrm/macbar https://github.com/marafa-sugarcrm/MacBar
+brew trust marafa-sugarcrm/macbar
 brew install --cask macbar
 ```
 
