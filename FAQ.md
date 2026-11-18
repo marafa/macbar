@@ -149,3 +149,15 @@ To remove a desktop, open Mission Control (or right-click the switcher > **Missi
 MacBar itself can't create desktops, remove them or move windows between them. Recent macOS versions block that for other apps unless System Integrity Protection is turned off.
 
 Settings > General > Displays > **Show only apps on the current Space** limits the app tiles to the desktop you're on.
+
+## Can I install MacBar with Homebrew?
+
+Yes:
+
+```bash
+export HOMEBREW_GITHUB_API_TOKEN=$(gh auth token)
+brew tap marafa-sugarcrm/macbar https://github.com/marafa-sugarcrm/MacBar
+brew install --cask macbar
+```
+
+The repo is private, so the token must belong to someone with access. Without it the download fails with `401`. Update with `brew upgrade --cask macbar`.

@@ -10,7 +10,7 @@ VERSION    := $(shell /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionStri
 BUILD_NUM  := $(shell git rev-list --count HEAD 2>/dev/null || echo 1)
 RELEASE    := $(APP_NAME)-$(VERSION)-$(BUILD_NUM)
 
-.PHONY: all build app sign install run test cert release clean
+.PHONY: all build app sign install run test cert release cask clean
 
 all: app
 
@@ -71,6 +71,10 @@ release:
 	rm -rf "$(DIST)/$(RELEASE)"
 	cd "$(DIST)" && shasum -a 256 "$(RELEASE).dmg" "$(RELEASE).zip" > "$(RELEASE).sha256"
 	@cat "$(DIST)/$(RELEASE).sha256"
+
+# After the release is published: point the Homebrew cask at it, then commit.
+cask:
+	scripts/bump-cask.sh
 
 clean:
 	rm -rf .build "$(BUILD_DIR)" "$(DIST)"
