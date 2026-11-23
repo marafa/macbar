@@ -212,14 +212,17 @@ final class Coordinator: NSObject, BarActionHandler, MenuHost {
             var entries: [BarAppEntry] = []
             for app in ordered {
                 var windows = app.windows
-                if splitByScreen { windows = windows.filter { screen(for: $0) == bar.screen } }
+                if splitByScreen {
+                    let id = bar.screen.displayID
+                    windows = windows.filter { screen(for: $0)?.displayID == id }
+                }
                 if s.currentSpaceOnly && !active.isEmpty {
                     windows = windows.filter { $0.spaces.isEmpty || !active.isDisjoint(with: $0.spaces) }
                 }
                 if windows.isEmpty {
                     if s.excludeAppsWithoutWindows { continue }
                     // Windows live on another screen or Space: show the app there instead.
-                    if !app.windows.isEmpty && (splitByScreen || s.currentSpaceOnly) && !app.isActive { continue }
+                    if !app.windows.isEmpty && (splitByScreen || (s.currentSpaceOnly && !app.isActive)) { continue }
                     if splitByScreen && !bar.isHome && app.windows.isEmpty { continue }
                 }
                 entries.append(BarAppEntry(app: app, windows: windows))

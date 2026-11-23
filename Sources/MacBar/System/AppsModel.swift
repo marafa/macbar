@@ -2,6 +2,9 @@ import AppKit
 import ApplicationServices
 import Combine
 import MacBarCore
+import os
+
+private let log = Logger(subsystem: "com.marafa.macbar", category: "windows")
 
 struct WindowInfo: Identifiable, Equatable {
     let id: CGWindowID
@@ -131,6 +134,7 @@ final class AppsModel: ObservableObject {
             let pids = Set(seeds.map(\.pid))
             let cgWindows = Self.cgWindows(pids: pids)
             var elements: [CGWindowID: AXUIElement] = [:]
+            var listed = Set<CGWindowID>()
             var focused: CGWindowID?
             var unresponsive = Set<pid_t>()
             var active = Set<UInt64>()
@@ -148,7 +152,7 @@ final class AppsModel: ObservableObject {
                 }
                 self.unresponsiveStrikes[seed.pid] = 0
                 for window in appElement.windows {
-                    if let wid = window.windowID { elements[wid] = window }
+                    if let wid = window.windowID { elements[wid] = window; listed.insert(wid) }
                 }
                 if seed.isActive, let fw: AXUIElement = appElement.attribute(kAXFocusedWindowAttribute) {
                     focused = fw.windowID
@@ -171,28 +175,25 @@ final class AppsModel: ObservableObject {
             let axTrusted = AXIsProcessTrusted()
             for raw in cgWindows {
                 let element = elements[raw.id]
-                let subrole = element?.subrole
                 let spaces = Private.spaces(for: raw.id)
-                let isStandard = subrole == kAXStandardWindowSubrole || subrole == kAXDialogSubrole
-                // Without AX, keep only windows on another Space that look like real windows;
-                // AX already reports every real window on the current Space.
-                // Without an AX element, keep windows that belong to a Space and look like real
-                // windows: titled, or big enough (Chrome alone keeps ~200 small helper windows).
-                // With AX working, current-Space windows always have elements, so only other
-                // Spaces need this; without AX it applies everywhere.
-                let looksReal = raw.title.isEmpty
-                    ? raw.frame.width >= 200 && raw.frame.height >= 150
-                    : raw.frame.width >= 100 && raw.frame.height >= 60
-                let plausible = element == nil && !spaces.isEmpty && looksReal
-                    && (!axTrusted || active.isDisjoint(with: spaces))
-                guard isStandard || plausible else { continue }
+                let subrole = element?.subrole
+                let source: WindowFilter.Element = element == nil ? .none : listed.contains(raw.id) ? .listed : .remote
+                let isMinimized = element?.isMinimized ?? false
+                let keep = WindowFilter.keeps(
+                    element: source, isStandard: subrole == kAXStandardWindowSubrole || subrole == kAXDialogSubrole,
+                    isMinimized: isMinimized, title: raw.title, size: raw.frame.size, spaces: spaces,
+                    activeSpaces: active, axTrusted: axTrusted)
+                if !keep && source == .remote {
+                    log.debug("dropped window \(raw.id) of pid \(raw.pid): spaces \(String(describing: spaces), privacy: .public)")
+                }
+                guard keep else { continue }
                 if self.firstSeen[raw.id] == nil { self.seenCounter += 1; self.firstSeen[raw.id] = self.seenCounter }
                 var title = raw.title
                 if title.isEmpty, let t = element?.title { title = t }
                 windowsByPid[raw.pid, default: []].append(WindowInfo(
                     id: raw.id, pid: raw.pid, title: title, cgFrame: raw.frame,
-                    isMinimized: element?.isMinimized ?? false, isOnScreen: raw.onScreen,
-                    isFocused: raw.id == focused, spaces: spaces, documentURL: element?.documentURL))
+                    isMinimized: isMinimized, isOnScreen: raw.onScreen,
+                    isFocused: raw.id == focused, spaces: spaces ?? [], documentURL: element?.documentURL))
             }
 
             let liveIDs = Set(cgWindows.map(\.id))

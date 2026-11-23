@@ -46,9 +46,9 @@ enum Private {
         return fn(element, &id) == .success && id != 0 ? id : nil
     }
 
-    /// Spaces (all kinds) a window lives on; empty when unknown.
-    static func spaces(for window: CGWindowID) -> [UInt64] {
-        guard let fn = spacesForWindowsFn, let cid = connection else { return [] }
+    /// Spaces (all kinds) a window lives on; nil when SkyLight can't be queried.
+    static func spaces(for window: CGWindowID) -> [UInt64]? {
+        guard let fn = spacesForWindowsFn, let cid = connection else { return nil }
         let ids = [NSNumber(value: window)] as CFArray
         guard let result = fn(cid, 0x7, ids)?.takeRetainedValue() as? [NSNumber] else { return [] }
         return result.map(\.uint64Value)
