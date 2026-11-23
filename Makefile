@@ -45,8 +45,10 @@ install: app
 run: install
 	open "$(INSTALL_TO)/$(APP_NAME).app"
 
+# Builds only the core test target, so it runs without Xcode.
 test:
-	swift test
+	swift build --target MacBarCoreTests
+	swift test --skip-build
 
 cert:
 	scripts/create-signing-cert.sh "$(IDENTITY)"
@@ -57,7 +59,7 @@ release:
 	@security find-identity -p codesigning | grep -q "$(IDENTITY)" || \
 		{ echo "error: '$(IDENTITY)' not found; run 'make cert' first"; exit 1; }
 	@test -z "$$(git status --porcelain)" || { echo "error: commit your changes before a release"; exit 1; }
-	swift test
+	$(MAKE) test
 	$(MAKE) app SWIFT_FLAGS="--arch arm64 --arch x86_64"
 	codesign --verify --strict "$(APP)"
 	rm -rf "$(DIST)/$(RELEASE)" "$(DIST)/$(RELEASE).dmg" "$(DIST)/$(RELEASE).zip"
